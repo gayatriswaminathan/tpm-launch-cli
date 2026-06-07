@@ -1,0 +1,10 @@
+name = "telugu-voice"
+main = "src/index.js"
+compatibility_date = "2026-06-01"
+
+# Serves the static app in /public. Non-/api requests fall through to these assets.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+# Secret (do NOT put it here): set with `npx wrangler secret put SARVAM_KEY`

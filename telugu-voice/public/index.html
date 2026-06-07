@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#534AB7" />
+<title>Telugu Voice — English in, Telugu out</title>
+<style>
+  :root{ --p:#534AB7; --p-soft:#EEEDFE; --p-ink:#26215C; --green:#1D9E75;
+    --ink:#1a1a1a; --muted:#5F5E5A; --hint:#8a8980; --line:rgba(0,0,0,.12); --line2:rgba(0,0,0,.18);
+    --bg:#f4f2ec; --card:#ffffff; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;
+    display:flex;justify-content:center;min-height:100vh;padding:18px;}
+  .app{width:100%;max-width:380px}
+  .top{display:flex;align-items:center;gap:9px;margin:6px 2px 16px}
+  .logo{width:32px;height:32px;border-radius:9px;background:var(--p-soft);display:flex;align-items:center;justify-content:center;color:var(--p);font-size:18px}
+  .title{font-size:17px;font-weight:600}
+  .sub{font-size:12px;color:var(--muted);margin-top:1px}
+  .card{background:var(--card);border:.5px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  label.l{display:block;font-size:13px;color:var(--muted);margin:0 0 7px}
+  textarea{width:100%;border:.5px solid var(--line2);border-radius:10px;padding:12px;font-size:15px;line-height:1.55;
+    font-family:inherit;color:var(--ink);resize:vertical;min-height:74px;background:#fff;outline:none}
+  textarea:focus{border-color:var(--p)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-size:13px;padding:7px 12px;border-radius:999px;border:.5px solid var(--line2);background:#fff;color:var(--ink);cursor:pointer}
+  .chip.on{background:var(--p-soft);border:1.5px solid var(--p);color:var(--p-ink)}
+  .row{display:flex;gap:16px;margin-top:14px}
+  .col{flex:1;min-width:0}
+  .seg{display:flex;gap:8px}
+  .seg .chip{flex:1;text-align:center;padding:8px 0}
+  input[type=range]{width:100%;accent-color:var(--p)}
+  .speedlabs{display:flex;justify-content:space-between;font-size:11px;color:var(--hint);margin-top:2px}
+  .gen{width:100%;margin-top:16px;background:var(--p);color:#fff;border:none;border-radius:11px;padding:14px;
+    font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+  .gen:disabled{opacity:.6;cursor:default}
+  .result{margin-top:16px;border:.5px solid var(--line);border-radius:14px;padding:14px;background:#faf9f5;display:none}
+  .result.show{display:block}
+  .player{display:flex;align-items:center;gap:12px}
+  .play{width:40px;height:40px;min-width:40px;border-radius:50%;background:var(--green);border:none;color:#fff;cursor:pointer;font-size:19px;display:flex;align-items:center;justify-content:center}
+  .wave{flex:1;display:flex;align-items:center;gap:3px;height:32px;overflow:hidden}
+  .wb{width:4px;border-radius:2px;background:#9FE1CB}
+  .playing .wb{animation:pulse .9s ease-in-out infinite}
+  @keyframes pulse{0%,100%{height:30%}50%{height:90%}}
+  .dur{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .acts{display:flex;gap:8px;margin-top:12px}
+  .acts button{flex:1;font-size:13px;padding:9px;border-radius:10px;border:.5px solid var(--line2);background:#fff;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+  .foot{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--hint);margin-top:14px}
+  .foot a{color:var(--p);text-decoration:none}
+  .tnote{font-size:12px;color:var(--muted);margin:8px 2px 0;text-align:center;min-height:16px}
+  .banner{font-size:12px;background:#FAEEDA;color:#633806;border-radius:9px;padding:8px 10px;margin-bottom:12px;display:none}
+  .banner.show{display:block}
+  .te{font-size:14px;color:var(--muted);background:#fff;border:.5px dashed var(--line2);border-radius:9px;padding:8px 10px;margin-top:10px;display:none;line-height:1.5}
+  .te.show{display:block}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="logo">🎙️</div>
+    <div>
+      <div class="title">Telugu Voice</div>
+      <div class="sub">Type in English — get a Telugu voiceover</div>
+    </div>
+  </div>
+
+  <div id="banner" class="banner"></div>
+
+  <div class="card">
+    <label class="l" for="txt">Type in English (or Telugu)</label>
+    <textarea id="txt" placeholder="e.g. Hello friends! Today let's talk about Hyderabad street food.">Hello friends! Today let's talk about Hyderabad street food.</textarea>
+
+    <div class="te" id="tePreview"></div>
+
+    <label class="l" style="margin-top:16px">Mood</label>
+    <div class="chips" id="moods">
+      <button class="chip on" data-mood="reel">Upbeat reel</button>
+      <button class="chip" data-mood="story">Calm story</button>
+      <button class="chip" data-mood="ad">Urgent ad</button>
+      <button class="chip" data-mood="news">News read</button>
+    </div>
+
+    <div class="row">
+      <div class="col">
+        <label class="l">Voice</label>
+        <div class="seg" id="voices">
+          <button class="chip on" data-voice="man">Man</button>
+          <button class="chip" data-voice="woman">Woman</button>
+        </div>
+      </div>
+      <div class="col">
+        <label class="l">Speed</label>
+        <input id="speed" type="range" min="0" max="2" step="1" value="1" />
+        <div class="speedlabs"><span>Slow</span><span>Normal</span><span>Fast</span></div>
+      </div>
+    </div>
+
+    <button id="gen" class="gen"><span id="genIcon">▶</span><span id="genTxt">Make Telugu voice</span></button>
+    <div class="tnote" id="tnote"></div>
+
+    <div class="result" id="result">
+      <div class="player">
+        <button class="play" id="play" aria-label="Play">▶</button>
+        <div class="wave" id="wave"></div>
+        <span class="dur" id="dur">0:00</span>
+      </div>
+      <div class="acts">
+        <button id="again">↻ Try again</button>
+        <button id="dl">⤓ Download</button>
+        <button id="share">↗ Share</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">🔒 Free: 30-sec clips with a watermark · <a href="#" id="pro">Go Pro</a></div>
+</div>
+
+<audio id="audio" preload="auto"></audio>
+
+<script>
+const $=s=>document.querySelector(s);
+const state={mood:'reel',voice:'man',speed:1,lastUrl:null};
+
+function pickGroup(wrap,attr,key){
+  wrap.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
+    wrap.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
+    c.classList.add('on'); state[key]=c.dataset[attr];
+  }));
+}
+pickGroup($('#moods'),'mood','mood');
+pickGroup($('#voices'),'voice','voice');
+$('#speed').addEventListener('input',e=>state.speed=+e.target.value);
+
+// faux waveform bars
+const wave=$('#wave'); const heights=[40,70,55,85,60,35,75,50,90,45,65,80,38,72,52,88,58,42,78,48];
+heights.forEach((h,i)=>{const b=document.createElement('div');b.className='wb';b.style.height=h+'%';b.style.animationDelay=(i*.05)+'s';wave.appendChild(b);});
+
+const audio=$('#audio');
+const playBtn=$('#play');
+function setPlaying(on){ $('#result').classList.toggle('playing',on); playBtn.textContent=on?'⏸':'▶'; }
+playBtn.addEventListener('click',()=>{ if(!state.lastUrl)return; if(audio.paused){audio.play();}else{audio.pause();} });
+audio.addEventListener('play',()=>setPlaying(true));
+audio.addEventListener('pause',()=>setPlaying(false));
+audio.addEventListener('ended',()=>setPlaying(false));
+audio.addEventListener('loadedmetadata',()=>{ if(isFinite(audio.duration)) $('#dur').textContent=fmt(audio.duration); });
+audio.addEventListener('timeupdate',()=>{ if(isFinite(audio.duration)) $('#dur').textContent=fmt(audio.duration-audio.currentTime); });
+function fmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+
+async function generate(){
+  const text=$('#txt').value.trim();
+  if(!text){ $('#tnote').textContent='Type something first.'; return; }
+  const gen=$('#gen'); gen.disabled=true; $('#genTxt').textContent='Making your voice…'; $('#tnote').textContent='';
+  try{
+    const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({text,mood:state.mood,voice:state.voice,speed:state.speed})});
+    const data=await r.json();
+    if(!r.ok) throw new Error(data.error||('Error '+r.status));
+    if(data.telugu){ const p=$('#tePreview'); p.textContent='Telugu: '+data.telugu; p.classList.add('show'); }
+    if(data.demo){ showBanner('Demo mode — playing a sample voice. Add your Sarvam key to generate from your own text. (See README.)'); }
+    state.lastUrl=data.audioUrl;
+    audio.src=data.audioUrl;
+    $('#result').classList.add('show');
+    audio.play().catch(()=>{});
+  }catch(e){ $('#tnote').textContent=e.message; }
+  finally{ gen.disabled=false; $('#genTxt').textContent='Make Telugu voice'; }
+}
+$('#gen').addEventListener('click',generate);
+$('#again').addEventListener('click',generate);
+
+$('#dl').addEventListener('click',()=>{ if(!state.lastUrl)return; const a=document.createElement('a');a.href=state.lastUrl;a.download='telugu-voice.wav';a.click(); });
+$('#share').addEventListener('click',async()=>{
+  if(navigator.share){ try{ await navigator.share({title:'Telugu Voice',text:'Made with Telugu Voice'}); }catch(e){} }
+  else { showBanner('Tip: download the clip and post it to your group chat or Reel.'); }
+});
+$('#pro').addEventListener('click',e=>{e.preventDefault();showBanner('Pro is coming soon — no watermark, longer clips, more minutes, and clone-your-own-voice.');});
+
+function showBanner(msg){ const b=$('#banner'); b.textContent=msg; b.classList.add('show'); }
+</script>
+</body>
+</html>

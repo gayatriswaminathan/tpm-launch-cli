@@ -1,0 +1,14 @@
+# Cloudflare / Wrangler
+.wrangler/
+.dev.vars
+wrangler-account.json
+
+# Secrets — never commit
+.env
+.env.*
+*.key
+
+# Dependencies / OS
+node_modules/
+.DS_Store
+*.log

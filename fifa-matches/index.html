@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b3d2e">
+<title>World Cup 2026 — Matches</title>
+<style>
+  :root{ --bg:#f4f6f5; --surface:#fff; --surface-2:#eef1ef; --line:#e0e4e2;
+    --text:#13201b; --muted:#6a7872; --accent:#0b8457; --accent-d:#0b3d2e; --live:#e23b3b; --gold:#d4a017; --r:14px; }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0e1411; --surface:#16201b; --surface-2:#1d2a23; --line:#27352c;
+      --text:#eaf2ed; --muted:#9aaaa1; --accent:#2bbd84; --accent-d:#0b3d2e; --live:#ff6b6b; --gold:#e6b53a; } }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; line-height:1.4}
+  .app{max-width:480px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column}
+  header{position:sticky; top:0; z-index:5; background:var(--accent-d); color:#fff; padding:calc(14px + env(safe-area-inset-top)) 16px 12px}
+  header .top{display:flex; justify-content:space-between; align-items:flex-start}
+  header .t{font-size:18px; font-weight:700} header .s{font-size:12px; opacity:.85; margin-top:2px}
+  .gear{background:rgba(255,255,255,.15); border:none; color:#fff; border-radius:8px; padding:6px 10px; font-size:12px; font-weight:600}
+  .databar{font-size:11px; padding:6px 16px; text-align:center}
+  .databar.sample{background:var(--surface-2); color:var(--muted)}
+  .databar.live{background:#0b845722; color:var(--accent)}
+  .seg{display:flex; gap:6px; padding:12px 16px 4px}
+  .seg button{flex:1; font:inherit; font-size:13px; font-weight:600; padding:8px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--muted)}
+  .seg button.on{background:var(--accent); color:#fff; border-color:var(--accent)}
+  main{flex:1; padding:8px 16px 92px; overflow-y:auto}
+  .tab{display:none} .tab.on{display:block}
+  .day{font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin:14px 4px 8px}
+  .match{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:12px 14px; margin-bottom:10px; cursor:pointer}
+  .match .grp{font-size:11px; color:var(--muted); display:flex; justify-content:space-between; margin-bottom:8px}
+  .live-badge{color:var(--live); font-weight:700}
+  .row{display:flex; align-items:center; justify-content:space-between; gap:8px; margin:5px 0}
+  .team{display:flex; align-items:center; gap:9px; min-width:0}
+  .flag{font-size:22px; width:26px; text-align:center} .crest{width:24px; height:24px; object-fit:contain}
+  .nm{font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .star{color:var(--gold)}
+  .score{font-size:17px; font-weight:700; min-width:22px; text-align:right}
+  .ko{font-size:13px; color:var(--muted)}
+  .standtbl{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); overflow:hidden; margin-bottom:14px}
+  .standtbl h4{margin:0; padding:10px 12px; font-size:13px; background:var(--surface-2); border-bottom:1px solid var(--line)}
+  table{width:100%; border-collapse:collapse; font-size:13px}
+  th,td{padding:8px 6px; text-align:center} th{color:var(--muted); font-weight:600; font-size:11px}
+  td.tn,th.tn{text-align:left; padding-left:12px} tr+tr td{border-top:1px solid var(--line)}
+  .q{color:var(--accent)} .empty{color:var(--muted); text-align:center; padding:40px 16px; font-size:14px}
+  nav{position:fixed; bottom:0; left:0; right:0; max-width:480px; margin:0 auto; background:var(--surface); border-top:1px solid var(--line); display:flex; padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1; background:none; border:none; color:var(--muted); padding:9px 0 11px; font-size:11px; font-weight:600}
+  nav button .ic{display:block; font-size:19px; margin-bottom:1px} nav button.on{color:var(--accent)}
+  .sheet{position:fixed; inset:0; z-index:20; background:rgba(0,0,0,.5); display:none; align-items:flex-end}
+  .sheet.on{display:flex}
+  .sheet .panel{background:var(--bg); width:100%; max-width:480px; margin:0 auto; max-height:88vh; overflow-y:auto; border-radius:18px 18px 0 0; padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+  .sheet .x{float:right; background:none; border:none; font-size:22px; color:var(--muted)}
+  .mh{text-align:center; padding:6px 0 14px} .mh .big{font-size:30px; font-weight:800; margin:6px 0} .mh .meta{font-size:12px; color:var(--muted)}
+  .evt{display:flex; gap:10px; padding:8px 4px; border-bottom:1px solid var(--line); font-size:14px; align-items:center}
+  .evt .min{width:34px; color:var(--muted); font-size:12px; font-weight:600} .evt .ico{width:18px; text-align:center} .evt.away{flex-direction:row-reverse; text-align:right}
+  .sech{font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin:16px 4px 8px}
+  .note{font-size:11px; color:var(--muted); text-align:center; padding:6px 16px 0}
+  input{font:inherit} .field{margin:10px 0}
+  .field label{font-size:13px; color:var(--muted); display:block; margin-bottom:5px}
+  .field input{width:100%; padding:11px; border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--text)}
+  .btn{background:var(--accent); color:#fff; border:none; border-radius:10px; padding:11px 16px; font-size:14px; font-weight:600; width:100%; margin-top:6px}
+  .btn.ghost{background:transparent; color:var(--muted); border:1px solid var(--line)}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="top"><div><div class="t">FIFA World Cup 2026</div><div class="s" id="hdate"></div></div>
+    <button class="gear" id="gear">Data</button></div>
+  </header>
+  <div class="databar sample" id="databar">Sample data — add a free football-data.org token to go live.</div>
+  <div class="seg" id="seg">
+    <button data-f="live" class="on">Live</button>
+    <button data-f="upcoming">Fixtures</button>
+    <button data-f="results">Results</button>
+  </div>
+  <main>
+    <section id="tab-matches" class="tab on"><div id="matchList"></div></section>
+    <section id="tab-standings" class="tab"><div id="standList"></div></section>
+    <section id="tab-fav" class="tab"><div id="favList"></div></section>
+  </main>
+  <nav>
+    <button data-tab="matches" class="on"><span class="ic">⚽</span>Matches</button>
+    <button data-tab="standings"><span class="ic">▤</span>Standings</button>
+    <button data-tab="fav"><span class="ic">★</span>My teams</button>
+  </nav>
+</div>
+<div class="sheet" id="sheet"><div class="panel" id="sheetBody"></div></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const FLAG={Brazil:'🇧🇷',Croatia:'🇭🇷',Argentina:'🇦🇷',Mexico:'🇲🇽',France:'🇫🇷','United States':'🇺🇸',USA:'🇺🇸',England:'🏴',Japan:'🇯🇵',Spain:'🇪🇸',Germany:'🇩🇪',Netherlands:'🇳🇱',Morocco:'🇲🇦',Portugal:'🇵🇹',Canada:'🇨🇦'};
+function team(name,tla,crest){return {name:name,tla:tla||'',crest:crest||'',flag:FLAG[name]||'🏳️'};}
+
+// ---- sample fallback data ----
+function sampleData(){
+  const t=(n)=>team(n);
+  return { source:'sample',
+    matches:[
+      {id:1,grp:'Group C',home:t('Brazil'),away:t('Croatia'),date:'2026-06-04',ko:'',status:'live',hs:2,as:1,min:67,
+        events:[{m:14,t:'h',k:'goal',p:'Vinícius Jr.'},{m:31,t:'a',k:'goal',p:'Kramarić'},{m:52,t:'h',k:'goal',p:'Rodrygo'},{m:58,t:'a',k:'yellow',p:'Modrić'}]},
+      {id:2,grp:'Group A',home:t('Mexico'),away:t('France'),date:'2026-06-11',ko:'19:00',status:'up'},
+      {id:3,grp:'Group A',home:t('United States'),away:t('Japan'),date:'2026-06-11',ko:'22:00',status:'up'},
+      {id:4,grp:'Group D',home:t('Argentina'),away:t('Morocco'),date:'2026-06-12',ko:'18:00',status:'up'},
+      {id:5,grp:'Group B',home:t('England'),away:t('Netherlands'),date:'2026-06-12',ko:'21:00',status:'up'},
+      {id:7,grp:'Group F',home:t('Portugal'),away:t('Canada'),date:'2026-06-02',ko:'',status:'fin',hs:3,as:2,
+        events:[{m:9,t:'h',k:'goal',p:'B.Fernandes'},{m:40,t:'h',k:'goal',p:'R.Leão'},{m:88,t:'h',k:'goal',p:'B.Fernandes'},{m:23,t:'a',k:'goal',p:'David'},{m:55,t:'a',k:'goal',p:'Davies'}]}
+    ],
+    standings:[
+      {g:'Group A',rows:[['France','🇫🇷',1,1,0,0,'+2',3],['United States','🇺🇸',1,1,0,0,'+1',3],['Mexico','🇲🇽',1,0,0,1,'-1',0],['Japan','🇯🇵',1,0,0,1,'-2',0]]},
+      {g:'Group C',rows:[['Brazil','🇧🇷',2,1,1,0,'+2',4],['Croatia','🇭🇷',1,0,0,1,'-1',0],['Japan','🇯🇵',1,0,1,0,'0',1]]}
+    ]};
+}
+
+// ---- real data: football-data.org v4 (browser-direct, BYO free token) ----
+async function fdo(path){
+  const proxy=(localStorage.getItem('wc26_proxy')||'').replace(/\/+$/,'');
+  const token=localStorage.getItem('wc26_token')||'';
+  const url=proxy?proxy+path:'https://api.football-data.org/v4'+path;
+  const r=await fetch(url, proxy?{}:{headers:{'X-Auth-Token':token}});
+  if(!r.ok) throw new Error('API '+r.status+(r.status===403?' (token/access)':r.status===429?' (rate limit)':''));
+  return r.json();
+}
+function mapStatus(s){return ['IN_PLAY','PAUSED'].includes(s)?'live':s==='FINISHED'?'fin':'up';}
+async function realData(){
+  const mj=await fdo('/competitions/WC/matches');
+  const matches=(mj.matches||[]).map(m=>{
+    const ht=m.homeTeam||{}, at=m.awayTeam||{}, sc=(m.score&&m.score.fullTime)||{};
+    const d=new Date(m.utcDate);
+    return {id:m.id, grp:m.group?m.group.replace('_',' ').replace(/\b\w/g,c=>c.toUpperCase()):(m.stage||'').replace('_',' '),
+      home:team(ht.name,ht.tla,ht.crest), away:team(at.name,at.tla,at.crest),
+      date:m.utcDate.slice(0,10), ko:d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}),
+      status:mapStatus(m.status), hs:sc.home, as:sc.away, min:m.minute||null, events:null};
+  });
+  let standings=[];
+  try{ const sj=await fdo('/competitions/WC/standings');
+    standings=(sj.standings||[]).filter(s=>s.type==='TOTAL').map(s=>({g:s.group?s.group.replace('_',' ').replace(/\b\w/g,c=>c.toUpperCase()):'Standings',
+      rows:(s.table||[]).map(r=>[r.team.name, FLAG[r.team.name]||'⚪', r.playedGames, r.won, r.draw, r.lost, (r.goalDifference>=0?'+':'')+r.goalDifference, r.points])}));
+  }catch(e){ standings=[]; }
+  return {source:'live', matches, standings};
+}
+
+let DATA=sampleData(), filter='live', tab='matches';
+let fav=JSON.parse(localStorage.getItem('wc26_fav')||'[]');
+const isFav=n=>fav.includes(n);
+function toggleFav(n){ fav=isFav(n)?fav.filter(x=>x!==n):fav.concat(n); localStorage.setItem('wc26_fav',JSON.stringify(fav)); render(); }
+$('#hdate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+
+function crestHtml(tm){ return tm.crest?`<img class="crest" src="${tm.crest}" alt="">`:`<span class="flag">${tm.flag}</span>`; }
+function teamHtml(tm,score){ return `<div class="team">${crestHtml(tm)}<span class="nm">${tm.name||'TBD'}${isFav(tm.name)?' <span class="star">★</span>':''}</span></div>`+(score!==undefined&&score!==null?`<span class="score">${score}</span>`:''); }
+function fmtDay(d){return new Date(d+'T00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});}
+function matchCard(m){
+  const head = m.status==='live'?`<span>${m.grp}</span><span class="live-badge">● LIVE${m.min?' '+m.min+"'":''}</span>`
+    : m.status==='fin'?`<span>${m.grp}</span><span>FT</span>` : `<span>${m.grp}</span><span>${m.ko||fmtDay(m.date)}</span>`;
+  return `<div class="match" data-id="${m.id}"><div class="grp">${head}</div>
+    <div class="row">${teamHtml(m.home,m.status==='up'?null:m.hs)}</div>
+    <div class="row">${teamHtml(m.away,m.status==='up'?null:m.as)}</div></div>`;
+}
+function renderMatches(){
+  let list=DATA.matches.filter(m=> filter==='live'?m.status==='live': filter==='upcoming'?m.status==='up':m.status==='fin');
+  if(!list.length){ $('#matchList').innerHTML=`<div class="empty">${filter==='live'?'No live matches right now.':filter==='upcoming'?'No upcoming fixtures.':'No results yet.'}</div>`; return; }
+  if(filter==='upcoming'||filter==='results'){
+    const days=[...new Set(list.map(m=>m.date))].sort(filter==='results'?(a,b)=>b<a?-1:1:undefined);
+    $('#matchList').innerHTML=days.map(d=>`<div class="day">${fmtDay(d)}</div>`+list.filter(m=>m.date===d).map(matchCard).join('')).join('');
+  } else $('#matchList').innerHTML=list.map(matchCard).join('');
+}
+function renderStand(){
+  if(!DATA.standings.length){ $('#standList').innerHTML=`<div class="empty">No standings yet.</div>`; return; }
+  $('#standList').innerHTML=DATA.standings.map(s=>`<div class="standtbl"><h4>${s.g}</h4>
+    <table><tr><th class="tn">Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr>
+    ${s.rows.map((r,i)=>`<tr><td class="tn">${r[1]} ${r[0]}${i<2?' <span class="q">●</span>':''}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td><td><b>${r[7]}</b></td></tr>`).join('')}
+    </table></div>`).join('')+`<p class="note">● = qualifying positions (top 2)</p>`;
+}
+function renderFav(){
+  if(!fav.length){ $('#favList').innerHTML=`<div class="empty">No teams yet. Open a match and tap a team to follow them.</div>`; return; }
+  const chips=fav.map(n=>`<span style="display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;margin:0 6px 8px 0">${FLAG[n]||'⚪'} ${n} <button data-unfav="${n}" style="background:none;border:none;color:var(--muted);font-size:15px">×</button></span>`).join('');
+  const mine=DATA.matches.filter(m=>fav.includes(m.home.name)||fav.includes(m.away.name));
+  $('#favList').innerHTML=`<div style="margin:10px 4px">${chips}</div>`+(mine.length?mine.map(matchCard).join(''):`<div class="empty">No matches for your teams yet.</div>`);
+}
+function render(){ renderMatches(); renderStand(); renderFav(); }
+
+function openMatch(id){
+  const m=DATA.matches.find(x=>x.id===id); if(!m) return;
+  if(m.status==='up'){ openUpcoming(m); return; }
+  const events=m.events?m.events.sort((a,b)=>a.m-b.m).map(e=>{const ico=e.k==='goal'?'⚽':e.k==='yellow'?'🟨':'🟥';
+    return `<div class="evt ${e.t==='a'?'away':''}"><span class="min">${e.m}'</span><span class="ico">${ico}</span><span>${e.p}</span></div>`;}).join('')
+    : `<div class="empty" style="padding:18px">Goal & card detail isn't in football-data.org's free tier. Add the API-Football proxy (v1.1) to light this up.</div>`;
+  $('#sheetBody').innerHTML=`<button class="x" data-close>×</button>
+    <div class="mh"><div class="meta">${m.grp} · ${m.status==='live'?'LIVE'+(m.min?' '+m.min+"'":''):'Full time'}</div>
+    <div class="big">${crestHtml(m.home)} ${m.hs} – ${m.as} ${crestHtml(m.away)}</div>
+    <div class="meta">${m.home.name} v ${m.away.name}</div></div>
+    <div class="sech">Goals & cards</div>${events}
+    <div class="sech">Follow</div>
+    <div style="display:flex;gap:10px;margin-top:4px">
+      <button class="btn ghost" data-fav="${m.home.name}">${isFav(m.home.name)?'★ ':'☆ '}${m.home.name}</button>
+      <button class="btn ghost" data-fav="${m.away.name}">${isFav(m.away.name)?'★ ':'☆ '}${m.away.name}</button></div>`;
+  $('#sheet').classList.add('on');
+}
+function openUpcoming(m){
+  $('#sheetBody').innerHTML=`<button class="x" data-close>×</button>
+    <div class="mh"><div class="meta">${m.grp} · ${fmtDay(m.date)} · ${m.ko}</div>
+    <div class="big">${crestHtml(m.home)} v ${crestHtml(m.away)}</div><div class="meta">${m.home.name} v ${m.away.name}</div></div>
+    <div class="sech">Follow</div>
+    <div style="display:flex;gap:10px;margin-top:4px">
+      <button class="btn ghost" data-fav="${m.home.name}">${isFav(m.home.name)?'★ ':'☆ '}${m.home.name}</button>
+      <button class="btn ghost" data-fav="${m.away.name}">${isFav(m.away.name)?'★ ':'☆ '}${m.away.name}</button></div>`;
+  $('#sheet').classList.add('on');
+}
+function openSettings(){
+  const tok=localStorage.getItem('wc26_token')||'';
+  const prox=localStorage.getItem('wc26_proxy')||'';
+  $('#sheetBody').innerHTML=`<button class="x" data-close>×</button>
+    <div class="sech" style="margin-top:0">Live data</div>
+    <p style="font-size:13px;color:var(--muted)">football-data.org blocks direct browser calls (CORS), so live data needs a tiny proxy that holds your token. Deploy <b>proxy-worker.js</b> (steps in chat), then paste its URL below. The token field is a fallback for environments where CORS is allowed.</p>
+    <div class="field"><label>Proxy URL (recommended)</label><input id="prox" value="${prox}" placeholder="https://your-worker.workers.dev"></div>
+    <div class="field"><label>football-data.org token (fallback)</label><input id="tok" type="password" value="${tok}" placeholder="your free token"></div>
+    <button class="btn" id="loadLive">Load live data</button>
+    <button class="btn ghost" id="useSample" style="margin-top:8px">Use sample data</button>
+    <div id="loadMsg" style="font-size:12px;color:var(--muted);margin-top:10px"></div>`;
+  $('#sheet').classList.add('on');
+}
+async function loadLive(){
+  const token=$('#tok').value.trim(); const proxy=$('#prox').value.trim(); const msg=$('#loadMsg');
+  localStorage.setItem('wc26_token',token); localStorage.setItem('wc26_proxy',proxy);
+  if(!token&&!proxy){ msg.textContent='Enter a proxy URL (or token) first.'; return; }
+  msg.textContent='Loading…';
+  try{ const d=await realData(); DATA=d;
+    $('#databar').className='databar live'; $('#databar').textContent='● Live — football-data.org · '+d.matches.length+' matches';
+    render(); $('#sheet').classList.remove('on');
+  }catch(e){ msg.textContent=e.message+' — still showing sample.'; }
+}
+
+document.addEventListener('click',e=>{
+  const seg=e.target.closest('#seg button'); if(seg){ filter=seg.dataset.f; document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b===seg)); renderMatches(); return; }
+  const nv=e.target.closest('nav button'); if(nv){ tab=nv.dataset.tab; document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===nv)); document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on')); $('#tab-'+tab).classList.add('on'); return; }
+  if(e.target.closest('#gear')){ openSettings(); return; }
+  if(e.target.id==='loadLive'){ loadLive(); return; }
+  if(e.target.id==='useSample'){ DATA=sampleData(); $('#databar').className='databar sample'; $('#databar').textContent='Sample data — add a free football-data.org token to go live.'; render(); $('#sheet').classList.remove('on'); return; }
+  const fb=e.target.closest('[data-fav]'); if(fb){ toggleFav(fb.dataset.fav); const m=DATA.matches.find(x=>x.home.name===fb.dataset.fav||x.away.name===fb.dataset.fav); if(m){ m.status==='up'?openUpcoming(m):openMatch(m.id); } return; }
+  const uf=e.target.closest('[data-unfav]'); if(uf){ toggleFav(uf.dataset.unfav); return; }
+  const mc=e.target.closest('.match'); if(mc){ openMatch(+mc.dataset.id||mc.dataset.id); return; }
+  if(e.target.closest('[data-close]')||e.target.id==='sheet'){ $('#sheet').classList.remove('on'); }
+});
+setInterval(()=>{ if(DATA.source==='sample'){ const l=DATA.matches.find(m=>m.status==='live'); if(l){ l.min=Math.min(90,l.min+1); if(filter==='live'&&tab==='matches')renderMatches(); } } },5000);
+
+// auto-load: real data via proxy if configured, else sample
+(function(){ const proxy=localStorage.getItem('wc26_proxy');
+  if(proxy){ $('#databar').className='databar sample'; $('#databar').textContent='Loading live data…';
+    realData().then(d=>{ DATA=d; $('#databar').className='databar live'; $('#databar').textContent='● Live — football-data.org · '+d.matches.length+' matches'; render(); })
+    .catch(err=>{ DATA=sampleData(); $('#databar').className='databar sample'; $('#databar').textContent='Live load failed: '+err.message+' — showing sample'; render(); });
+  } else { DATA=sampleData(); $('#databar').className='databar sample'; $('#databar').textContent='Sample data — add your proxy URL in Data to go live.'; render(); } })();
+</script>
+</body>
+</html>

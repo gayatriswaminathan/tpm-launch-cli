@@ -1,0 +1,36 @@
+{
+  "program": {
+    "name": "Unified Intake Backlog",
+    "key": "UIB",
+    "launch_in_days": 21,
+    "velocity_pts_per_week": 14,
+    "capacity_pts_per_person": 10,
+    "note": "One backlog for low-discretionary tech-lifecycle work (Photon OS upgrades, dependency/framework EOL migrations, cert rotations). Synthetic model."
+  },
+  "issues": [
+    {"id":"UIB-1","title":"Canonical intake schema (why/how/supplemental/due-by)","team":"Data","assignee":"Priya","status":"in-progress","priority":"P0","points":8,"age_days":24,"idle_days":2,"blocked_by":[],"critical_path":true,"pr":{"state":"open","age_days":9}},
+    {"id":"UIB-2","title":"Request intake API (POST /requests)","team":"Platform","assignee":"Diego","status":"in-progress","priority":"P0","points":8,"age_days":22,"idle_days":1,"blocked_by":["UIB-1"],"critical_path":true,"pr":{"state":"open","age_days":3}},
+    {"id":"UIB-3","title":"Intake web form UI","team":"Frontend","assignee":"Lena","status":"in-review","priority":"P1","points":5,"age_days":18,"idle_days":4,"blocked_by":["UIB-1"],"critical_path":true,"pr":{"state":"open","age_days":6}},
+    {"id":"UIB-4","title":"Field validation (required: why / how / due-by)","team":"Data","assignee":"Priya","status":"blocked","priority":"P0","points":5,"age_days":20,"idle_days":9,"blocked_by":["UIB-1"],"critical_path":true,"pr":{"state":"none","age_days":0}},
+    {"id":"UIB-5","title":"Supplemental details + attachments","team":"Frontend","assignee":"Lena","status":"blocked","priority":"P1","points":5,"age_days":18,"idle_days":8,"blocked_by":["UIB-3","UIB-4"],"critical_path":true,"pr":{"state":"none","age_days":0}},
+    {"id":"UIB-6","title":"Jira ingestion service (create backlog issues)","team":"Integrations","assignee":"Diego","status":"in-progress","priority":"P0","points":8,"age_days":16,"idle_days":1,"blocked_by":["UIB-2"],"critical_path":true,"pr":{"state":"open","age_days":1}},
+    {"id":"UIB-7","title":"Field mapping to Jira fields","team":"Integrations","assignee":"Diego","status":"backlog","priority":"P0","points":5,"age_days":15,"idle_days":15,"blocked_by":["UIB-1","UIB-6"],"critical_path":true,"pr":{"state":"none","age_days":0}},
+    {"id":"UIB-8","title":"Dedup / idempotency on ingest","team":"Integrations","assignee":"Diego","status":"backlog","priority":"P1","points":5,"age_days":11,"idle_days":11,"blocked_by":["UIB-6"],"critical_path":false,"pr":{"state":"none","age_days":0}},
+    {"id":"UIB-9","title":"Monitor dashboard (aging, SLA)","team":"Platform","assignee":"Omar","status":"backlog","priority":"P0","points":5,"age_days":8,"idle_days":8,"blocked_by":["UIB-6"],"critical_path":true,"pr":{"state":"none","age_days":0}},
+    {"id":"UIB-10","title":"SLA + due-by alerting","team":"Platform","assignee":"Omar","status":"backlog","priority":"P1","points":3,"age_days":9,"idle_days":9,"blocked_by":["UIB-9"],"critical_path":false,"pr":{"state":"none","age_days":0}},
+    {"id":"UIB-11","title":"Completion closeout flow","team":"Frontend","assignee":"Sam","status":"backlog","priority":"P1","points":5,"age_days":10,"idle_days":10,"blocked_by":["UIB-6"],"critical_path":false,"pr":{"state":"none","age_days":0}},
+    {"id":"UIB-12","title":"Verification on complete (auto-check)","team":"Data","assignee":"Maya","status":"backlog","priority":"P1","points":3,"age_days":9,"idle_days":9,"blocked_by":["UIB-11"],"critical_path":false,"pr":{"state":"none","age_days":0}},
+    {"id":"UIB-13","title":"Requester notifications (status changes)","team":"Platform","assignee":"Omar","status":"in-progress","priority":"P2","points":3,"age_days":7,"idle_days":2,"blocked_by":["UIB-2"],"critical_path":false,"pr":{"state":"open","age_days":2}},
+    {"id":"UIB-14","title":"Auth / SSO for intake","team":"Platform","assignee":"Priya","status":"done","priority":"P0","points":3,"age_days":26,"idle_days":3,"blocked_by":[],"critical_path":true,"pr":{"state":"merged","age_days":0}},
+    {"id":"UIB-15","title":"Feature flag: intake_v1","team":"Platform","assignee":"Priya","status":"done","priority":"P2","points":2,"age_days":25,"idle_days":5,"blocked_by":[],"critical_path":true,"pr":{"state":"merged","age_days":0}},
+    {"id":"UIB-16","title":"Analytics: intake funnel events","team":"Data","assignee":"Maya","status":"backlog","priority":"P2","points":3,"age_days":12,"idle_days":12,"blocked_by":["UIB-1"],"critical_path":false,"pr":{"state":"none","age_days":0}},
+    {"id":"UIB-17","title":"Backlog triage routing (auto team assignment)","team":"Integrations","assignee":"Diego","status":"backlog","priority":"P1","points":5,"age_days":13,"idle_days":13,"blocked_by":["UIB-6","UIB-7"],"critical_path":false,"pr":{"state":"none","age_days":0}},
+    {"id":"UIB-18","title":"Security review - PII in supplemental data","team":"Security","assignee":null,"status":"backlog","priority":"P0","points":3,"age_days":7,"idle_days":7,"blocked_by":["UIB-1"],"critical_path":true,"pr":{"state":"none","age_days":0}},
+    {"id":"UIB-19","title":"Rollout plan + kill switch","team":"Platform","assignee":"Priya","status":"in-progress","priority":"P0","points":3,"age_days":6,"idle_days":1,"blocked_by":["UIB-14","UIB-9"],"critical_path":true,"pr":{"state":"open","age_days":1}},
+    {"id":"UIB-20","title":"Pilot cohort (2 eng teams)","team":"Platform","assignee":"Omar","status":"backlog","priority":"P1","points":2,"age_days":5,"idle_days":5,"blocked_by":["UIB-19"],"critical_path":false,"pr":{"state":"none","age_days":0}},
+    {"id":"UIB-21","title":"Legacy ad-hoc request deprecation","team":"Frontend","assignee":"Sam","status":"backlog","priority":"P2","points":3,"age_days":14,"idle_days":14,"blocked_by":["UIB-11"],"critical_path":false,"pr":{"state":"none","age_days":0}},
+    {"id":"UIB-22","title":"Load test ingest pipeline","team":"Integrations","assignee":null,"status":"backlog","priority":"P1","points":3,"age_days":9,"idle_days":9,"blocked_by":["UIB-6"],"critical_path":false,"pr":{"state":"none","age_days":0}},
+    {"id":"UIB-23","title":"Access-control review (who can submit / triage)","team":"Security","assignee":null,"status":"backlog","priority":"P0","points":5,"age_days":7,"idle_days":7,"blocked_by":["UIB-2","UIB-18"],"critical_path":true,"pr":{"state":"none","age_days":0}},
+    {"id":"UIB-24","title":"On-call runbook for intake service","team":"Platform","assignee":"Omar","status":"backlog","priority":"P2","points":2,"age_days":4,"idle_days":4,"blocked_by":["UIB-19"],"critical_path":false,"pr":{"state":"none","age_days":0}}
+  ]
+}

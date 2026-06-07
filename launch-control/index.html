@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Launch Control">
+<meta name="theme-color" content="#1f1d1a">
+<title>Launch Control</title>
+<style>
+  :root{
+    --bg:#f6f4ef; --surface:#ffffff; --surface-2:#f0ede6; --line:#e3dfd6;
+    --text:#1f1d1a; --muted:#6c675e; --accent:#b85c38; --accent-ink:#7a3a21;
+    --go:#2f7d4f; --go-bg:#e4f1e9; --cond:#9a7012; --cond-bg:#f7efd9; --no:#b23b3b; --no-bg:#f7e3e3;
+    --r:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#16140f; --surface:#211e18; --surface-2:#2a261f; --line:#352f26;
+      --text:#f1ede4; --muted:#a59e90; --accent:#d97e57; --accent-ink:#f0c9b5;
+      --go:#74c79a; --go-bg:#1c3326; --cond:#e0b85a; --cond-bg:#332c14; --no:#e88c8c; --no-bg:#3a1f1f; }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.45; -webkit-font-smoothing:antialiased}
+  .app{max-width:480px; margin:0 auto; min-height:100vh; background:var(--bg);
+    display:flex; flex-direction:column; position:relative}
+  header{position:sticky; top:0; z-index:5; background:var(--surface);
+    border-bottom:1px solid var(--line); padding:14px 16px calc(12px + env(safe-area-inset-top))}
+  header .row{display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .brand{font-size:13px; letter-spacing:.04em; color:var(--muted); text-transform:uppercase}
+  .lname{font-size:20px; font-weight:600; border:none; background:transparent; color:var(--text);
+    width:100%; padding:2px 0; margin-top:2px}
+  .lname:focus{outline:none; border-bottom:2px solid var(--accent)}
+  .ldate{font-size:13px; color:var(--muted); border:none; background:transparent; color-scheme:light dark}
+  .verdict{font-size:12px; font-weight:600; padding:6px 10px; border-radius:999px; white-space:nowrap}
+  .v-go{background:var(--go-bg); color:var(--go)} .v-cond{background:var(--cond-bg); color:var(--cond)} .v-no{background:var(--no-bg); color:var(--no)}
+  main{flex:1; padding:16px 16px 96px; overflow-y:auto}
+  .tab{display:none} .tab.active{display:block; animation:fade .18s ease}
+  @keyframes fade{from{opacity:.4} to{opacity:1}}
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:14px; margin-bottom:12px}
+  .big-verdict{text-align:center; padding:22px 14px}
+  .big-verdict .lbl{font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em}
+  .big-verdict .val{font-size:30px; font-weight:700; margin:6px 0 2px}
+  .ring{--p:0; width:118px; height:118px; border-radius:50%; margin:8px auto;
+    background:conic-gradient(var(--accent) calc(var(--p)*1%), var(--surface-2) 0);
+    display:flex; align-items:center; justify-content:center}
+  .ring .inner{width:88px; height:88px; border-radius:50%; background:var(--surface);
+    display:flex; flex-direction:column; align-items:center; justify-content:center}
+  .ring .pct{font-size:24px; font-weight:700} .ring .sub{font-size:11px; color:var(--muted)}
+  .stats{display:flex; gap:8px} .stat{flex:1; text-align:center; background:var(--surface-2); border-radius:10px; padding:10px 4px}
+  .stat .n{font-size:18px; font-weight:700} .stat .t{font-size:11px; color:var(--muted)}
+  .reasons{margin-top:4px} .reasons li{font-size:13px; color:var(--muted); margin:4px 0}
+  .sect-h{display:flex; align-items:center; justify-content:space-between; margin:2px 4px 10px}
+  .sect-h h2{font-size:15px; font-weight:600; margin:0} .sect-h .hint{font-size:12px; color:var(--muted)}
+  .add{border:1px dashed var(--line); background:transparent; color:var(--accent); font-weight:600;
+    width:100%; padding:12px; border-radius:var(--r); font-size:14px}
+  .ws{display:flex; align-items:flex-start; gap:10px}
+  .ws .meta{flex:1; min-width:0}
+  .ws .nm{font-size:15px; font-weight:600; display:flex; align-items:center; gap:6px}
+  .ws .ow{font-size:12px; color:var(--muted); margin-top:2px}
+  .gate{font-size:10px; font-weight:700; color:var(--accent-ink); background:var(--surface-2);
+    padding:2px 6px; border-radius:6px; letter-spacing:.03em}
+  .chip{font-size:12px; font-weight:600; padding:7px 11px; border-radius:999px; border:none; white-space:nowrap}
+  .s-not_started{background:var(--surface-2); color:var(--muted)}
+  .s-at_risk{background:var(--no-bg); color:var(--no)}
+  .s-on_track{background:var(--cond-bg); color:var(--cond)}
+  .s-done{background:var(--go-bg); color:var(--go)}
+  .x{background:transparent; border:none; color:var(--muted); font-size:18px; padding:2px 4px; line-height:1}
+  .risk .sev{font-size:11px; font-weight:700; padding:3px 8px; border-radius:6px}
+  .sev-low{background:var(--surface-2); color:var(--muted)}
+  .sev-med{background:var(--cond-bg); color:var(--cond)}
+  .sev-high{background:var(--no-bg); color:var(--no)}
+  .risk.closed .rt{text-decoration:line-through; color:var(--muted)}
+  .brief{white-space:pre-wrap; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px;
+    background:var(--surface-2); border-radius:10px; padding:12px; color:var(--text); border:1px solid var(--line)}
+  .btn{background:var(--accent); color:#fff; border:none; border-radius:10px; padding:12px; font-size:14px; font-weight:600; width:100%}
+  .btn.ghost{background:transparent; color:var(--muted); border:1px solid var(--line)}
+  nav{position:fixed; bottom:0; left:0; right:0; z-index:6; background:var(--surface);
+    border-top:1px solid var(--line); display:flex; max-width:480px; margin:0 auto;
+    padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1; background:transparent; border:none; color:var(--muted); padding:10px 4px 12px; font-size:11px; font-weight:600}
+  nav button .ic{display:block; font-size:18px; margin-bottom:2px}
+  nav button.on{color:var(--accent)}
+  .muted{color:var(--muted); font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="row">
+      <span class="brand">Launch Control</span>
+      <span id="verdictPill" class="verdict v-cond">—</span>
+    </div>
+    <input id="lname" class="lname" placeholder="Launch name">
+    <input id="ldate" class="ldate" type="date">
+  </header>
+
+  <main>
+    <!-- STATUS -->
+    <section id="tab-status" class="tab active">
+      <div class="card big-verdict">
+        <div class="lbl">launch decision</div>
+        <div id="bigVerdict" class="val">—</div>
+        <div class="ring" id="ring"><div class="inner"><span class="pct" id="ringPct">0%</span><span class="sub">ready</span></div></div>
+        <div id="daysOut" class="muted"></div>
+      </div>
+      <div class="card">
+        <div class="stats">
+          <div class="stat"><div class="n" id="cDone">0</div><div class="t">done</div></div>
+          <div class="stat"><div class="n" id="cTrack">0</div><div class="t">on track</div></div>
+          <div class="stat"><div class="n" id="cRisk">0</div><div class="t">at risk</div></div>
+          <div class="stat"><div class="n" id="cOpenR">0</div><div class="t">open risks</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sect-h"><h2>Why this decision</h2></div>
+        <ul class="reasons" id="reasons" style="margin:0; padding-left:18px"></ul>
+      </div>
+    </section>
+
+    <!-- WORKSTREAMS -->
+    <section id="tab-work" class="tab">
+      <div class="sect-h"><h2>Workstreams</h2><span class="hint">tap status to advance</span></div>
+      <div id="wsList"></div>
+      <button class="add" id="addWs">+ add workstream</button>
+      <p class="muted" style="margin:12px 4px">A workstream marked <span class="gate">gate</span> is a hard gate — the launch stays no-go until it's done. Tap the lock to toggle.</p>
+    </section>
+
+    <!-- RISKS -->
+    <section id="tab-risks" class="tab">
+      <div class="sect-h"><h2>Risks</h2><span class="hint">tap severity to change</span></div>
+      <div id="riskList"></div>
+      <button class="add" id="addRisk">+ add risk</button>
+      <p class="muted" style="margin:12px 4px">An open <span class="sev sev-high">high</span> risk blocks the launch. Tap a risk's title to resolve it.</p>
+    </section>
+
+    <!-- BRIEF -->
+    <section id="tab-brief" class="tab">
+      <div class="sect-h"><h2>Exec brief</h2><span class="hint">auto-generated</span></div>
+      <div class="card"><div class="brief" id="briefText"></div></div>
+      <button class="btn" id="copyBrief">Copy brief</button>
+      <button class="btn ghost" id="resetAll" style="margin-top:10px">Reset to sample launch</button>
+    </section>
+  </main>
+
+  <nav>
+    <button data-tab="status" class="on"><span class="ic">◎</span>Status</button>
+    <button data-tab="work"><span class="ic">▤</span>Work</button>
+    <button data-tab="risks"><span class="ic">⚑</span>Risks</button>
+    <button data-tab="brief"><span class="ic">✎</span>Brief</button>
+  </nav>
+</div>
+
+<script>
+const KEY='launch-control-v1';
+const STATUS=['not_started','on_track','at_risk','done'];
+const SLABEL={not_started:'not started',on_track:'on track',at_risk:'at risk',done:'done'};
+const SEV=['low','med','high'];
+const uid=()=>Math.random().toString(36).slice(2,8);
+
+function seed(){
+  return {
+    name:'Claude model — June release',
+    date:'',
+    ws:[
+      {id:uid(),name:'Capability sign-off',owner:'Research',status:'on_track',gate:false},
+      {id:uid(),name:'Evals & safety',owner:'Safety',status:'at_risk',gate:true},
+      {id:uid(),name:'Infra & capacity',owner:'Compute',status:'on_track',gate:true},
+      {id:uid(),name:'Product surface',owner:'Product',status:'on_track',gate:false},
+      {id:uid(),name:'GTM & comms',owner:'Marketing',status:'not_started',gate:false},
+      {id:uid(),name:'Support & docs',owner:'Support',status:'not_started',gate:false},
+    ],
+    risks:[
+      {id:uid(),title:'Eval regression on long-context',sev:'high',open:true},
+      {id:uid(),title:'Capacity headroom tight at launch',sev:'med',open:true},
+    ]
+  };
+}
+let state=load();
+function load(){ try{const s=JSON.parse(localStorage.getItem(KEY)); return s&&s.ws?s:seed();}catch(e){return seed();} }
+function save(){ localStorage.setItem(KEY,JSON.stringify(state)); }
+
+function verdict(){
+  const gatesFail=state.ws.filter(w=>w.gate && w.status!=='done');
+  const highRisks=state.risks.filter(r=>r.open && r.sev==='high');
+  const notReady=state.ws.filter(w=>w.status==='not_started'||w.status==='at_risk');
+  const reasons=[];
+  let v='go';
+  if(gatesFail.length){ v='no'; gatesFail.forEach(w=>reasons.push('Hard gate not cleared: '+w.name+' ('+SLABEL[w.status]+')')); }
+  if(highRisks.length){ if(v!=='no')v='no'; highRisks.forEach(r=>reasons.push('Open high risk: '+r.title)); }
+  if(v!=='no' && notReady.length){ v='cond'; notReady.forEach(w=>reasons.push('Needs attention: '+w.name+' ('+SLABEL[w.status]+')')); }
+  if(v==='go') reasons.push('All workstreams done, gates cleared, no blocking risks.');
+  return {v,reasons};
+}
+
+function render(){
+  document.getElementById('lname').value=state.name||'';
+  document.getElementById('ldate').value=state.date||'';
+  const total=state.ws.length||1;
+  const done=state.ws.filter(w=>w.status==='done').length;
+  const track=state.ws.filter(w=>w.status==='on_track').length;
+  const risk=state.ws.filter(w=>w.status==='at_risk').length;
+  const openR=state.risks.filter(r=>r.open).length;
+  const pct=Math.round(done/total*100);
+  const {v,reasons}=verdict();
+  const VT={go:'GO',cond:'CONDITIONAL',no:'NO-GO'};
+  const VC={go:'v-go',cond:'v-cond',no:'v-no'};
+  const pill=document.getElementById('verdictPill');
+  pill.textContent=VT[v]; pill.className='verdict '+VC[v];
+  document.getElementById('bigVerdict').textContent=VT[v];
+  document.getElementById('bigVerdict').style.color=v==='go'?'var(--go)':v==='cond'?'var(--cond)':'var(--no)';
+  const ring=document.getElementById('ring'); ring.style.setProperty('--p',pct);
+  document.getElementById('ringPct').textContent=pct+'%';
+  document.getElementById('cDone').textContent=done;
+  document.getElementById('cTrack').textContent=track;
+  document.getElementById('cRisk').textContent=risk;
+  document.getElementById('cOpenR').textContent=openR;
+  const days=document.getElementById('daysOut');
+  if(state.date){ const d=Math.ceil((new Date(state.date)-new Date())/864e5);
+    days.textContent=d>=0?d+' day'+(d===1?'':'s')+' to launch':Math.abs(d)+' day'+(d===-1?'':'s')+' past target'; }
+  else days.textContent='set a target date';
+  document.getElementById('reasons').innerHTML=reasons.map(r=>'<li>'+esc(r)+'</li>').join('');
+
+  document.getElementById('wsList').innerHTML=state.ws.map(w=>`
+    <div class="card ws" data-id="${w.id}">
+      <div class="meta">
+        <div class="nm">${esc(w.name)} ${w.gate?'<span class="gate">gate</span>':''}</div>
+        <div class="ow" data-act="owner">${esc(w.owner||'unassigned')} · tap to edit</div>
+      </div>
+      <button class="chip s-${w.status}" data-act="status">${SLABEL[w.status]}</button>
+      <button class="x" data-act="lock" title="toggle gate">${w.gate?'🔒':'🔓'}</button>
+      <button class="x" data-act="del">×</button>
+    </div>`).join('');
+
+  document.getElementById('riskList').innerHTML=state.risks.length?state.risks.map(r=>`
+    <div class="card ws risk ${r.open?'':'closed'}" data-id="${r.id}">
+      <div class="meta"><div class="nm rt" data-act="toggle">${esc(r.title)}</div>
+        <div class="ow">${r.open?'open':'resolved'} · tap title to ${r.open?'resolve':'reopen'}</div></div>
+      <button class="sev sev-${r.sev}" data-act="sev">${r.sev}</button>
+      <button class="x" data-act="del">×</button>
+    </div>`).join(''):'<p class="muted" style="margin:0 4px 12px">No risks logged.</p>';
+
+  document.getElementById('briefText').textContent=brief();
+  save();
+}
+function esc(s){return (s+'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+
+function brief(){
+  const {v,reasons}=verdict();
+  const VT={go:'GO',cond:'CONDITIONAL GO',no:'NO-GO'};
+  const total=state.ws.length||1, done=state.ws.filter(w=>w.status==='done').length;
+  let d='';
+  if(state.date){const n=Math.ceil((new Date(state.date)-new Date())/864e5); d=n>=0?n+' days out':Math.abs(n)+' days past target';}
+  const high=state.risks.filter(r=>r.open&&r.sev==='high').map(r=>r.title);
+  const watch=state.ws.filter(w=>w.status==='not_started'||w.status==='at_risk').map(w=>w.name+' ('+SLABEL[w.status]+')');
+  return `LAUNCH: ${state.name||'(unnamed)'}\nTarget: ${state.date||'TBD'}${d?'  ('+d+')':''}\nDecision: ${VT[v]}\nReadiness: ${Math.round(done/total*100)}% (${done}/${total} workstreams done)\n`+
+  `\nBlocking high risks: ${high.length?high.join('; '):'none'}\n`+
+  `Needs attention: ${watch.length?watch.join('; '):'none'}\n`+
+  `\nRationale:\n- ${reasons.join('\n- ')}`;
+}
+
+document.querySelector('main').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-act]'); if(!btn)return;
+  const row=e.target.closest('[data-id]'); const act=btn.dataset.act;
+  if(row){
+    const id=row.dataset.id;
+    const w=state.ws.find(x=>x.id===id); const r=state.risks.find(x=>x.id===id);
+    if(w){
+      if(act==='status'){ w.status=STATUS[(STATUS.indexOf(w.status)+1)%4]; }
+      if(act==='lock'){ w.gate=!w.gate; }
+      if(act==='owner'){ const o=prompt('Owner / team:',w.owner||''); if(o!==null)w.owner=o.trim(); }
+      if(act==='del'){ if(confirm('Remove "'+w.name+'"?')) state.ws=state.ws.filter(x=>x.id!==id); }
+    }
+    if(r){
+      if(act==='sev'){ r.sev=SEV[(SEV.indexOf(r.sev)+1)%3]; }
+      if(act==='toggle'){ r.open=!r.open; }
+      if(act==='del'){ state.risks=state.risks.filter(x=>x.id!==id); }
+    }
+    render(); return;
+  }
+});
+document.getElementById('addWs').onclick=()=>{ const n=prompt('Workstream name:'); if(n&&n.trim()){ state.ws.push({id:uid(),name:n.trim(),owner:'',status:'not_started',gate:false}); render(); } };
+document.getElementById('addRisk').onclick=()=>{ const t=prompt('Risk:'); if(t&&t.trim()){ state.risks.push({id:uid(),title:t.trim(),sev:'med',open:true}); render(); } };
+document.getElementById('lname').oninput=e=>{ state.name=e.target.value; render(); };
+document.getElementById('ldate').onchange=e=>{ state.date=e.target.value; render(); };
+document.getElementById('copyBrief').onclick=()=>{ navigator.clipboard.writeText(brief()).then(()=>{ const b=document.getElementById('copyBrief'); b.textContent='Copied ✓'; setTimeout(()=>b.textContent='Copy brief',1400); }); };
+document.getElementById('resetAll').onclick=()=>{ if(confirm('Reset to the sample launch? This clears your changes.')){ state=seed(); render(); } };
+
+document.querySelector('nav').addEventListener('click',e=>{
+  const b=e.target.closest('[data-tab]'); if(!b)return;
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+b.dataset.tab).classList.add('active');
+});
+render();
+</script>
+</body>
+</html>

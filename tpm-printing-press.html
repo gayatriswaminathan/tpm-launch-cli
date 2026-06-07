@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TPM Printing Press — Unified Intake Backlog</title>
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#f7f8fa; --panel:#ffffff; --ink:#1a2230; --muted:#5b6675; --line:#e6e9ef;
+    --accent:#2f6df6; --accent-soft:#eaf1ff; --good:#1f9d62; --good-soft:#e6f6ee;
+    --warn:#c4860a; --warn-soft:#fdf3e0; --bad:#d94b3b; --bad-soft:#fde9e6;
+    --term-bg:#0f1623; --term-ink:#d7e0ee; --term-dim:#7f8da0;
+    --mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 22px 80px}
+  .hero{background:linear-gradient(135deg,#ffffff 0%,#f0f5ff 100%);border:1px solid var(--line);border-radius:18px;padding:30px 32px;margin-bottom:22px}
+  .badge{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:5px 11px;border-radius:999px;margin-bottom:14px}
+  h1{margin:0 0 8px;font-size:30px;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:15.5px;max-width:780px}
+  .noi{margin-top:18px;padding:16px 18px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;font-size:15px}
+  .noi b{color:var(--ink)}
+  .flow{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+  .flow span{font-family:var(--mono);font-size:11.5px;background:#fff;border:1px solid var(--line);padding:5px 10px;border-radius:7px;color:var(--muted)}
+  .flow span b{color:var(--accent)}
+  .grid{display:grid;grid-template-columns:1.55fr 1fr;gap:22px;align-items:start}
+  @media(max-width:920px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:18px}
+  .card h2{margin:0 0 4px;font-size:17px;letter-spacing:-.01em}
+  .card .lead{color:var(--muted);font-size:13.5px;margin-bottom:14px}
+  .term{background:var(--term-bg);border-radius:14px;border:1px solid #1e2a3d;overflow:hidden;box-shadow:0 10px 34px -18px rgba(15,22,35,.5)}
+  .term-bar{display:flex;align-items:center;gap:7px;padding:11px 15px;background:#0b111c;border-bottom:1px solid #1c2740}
+  .dot{width:11px;height:11px;border-radius:50%}.r{background:#ff5f57}.y{background:#febc2e}.g{background:#28c840}
+  .term-title{margin-left:10px;font-family:var(--mono);font-size:12px;color:#6b7892}
+  .term-body{padding:16px 18px;font-family:var(--mono);font-size:13px;color:var(--term-ink);height:560px;overflow-y:auto;white-space:pre-wrap;word-break:break-word}
+  .term-body::-webkit-scrollbar{width:9px}.term-body::-webkit-scrollbar-thumb{background:#26344c;border-radius:6px}
+  .prompt-line{display:flex;align-items:center;gap:8px;padding:10px 18px;background:#0b111c;border-top:1px solid #1c2740}
+  .ps1{font-family:var(--mono);font-size:13px;color:#5fd08a}
+  #cmd{flex:1;background:transparent;border:none;outline:none;color:var(--term-ink);font-family:var(--mono);font-size:13px}
+  .runbtn{background:var(--accent);color:#fff;border:none;border-radius:7px;padding:6px 13px;font-size:12px;font-family:var(--mono);cursor:pointer}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+  .chip{font-family:var(--mono);font-size:12px;background:#fff;border:1px solid var(--line);color:var(--ink);padding:6px 11px;border-radius:8px;cursor:pointer;transition:.12s}
+  .chip:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+  .chip.t5{border-style:dashed}
+  .lbl{font-family:var(--mono);font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin:4px 0 2px;width:100%}
+  .o-dim{color:#7f8da0}.o-good{color:#5fd08a}.o-warn{color:#f0b53f}.o-bad{color:#ff7a6b}
+  .o-h{color:#8fb6ff;font-weight:600}.o-key{color:#c9a3ff}
+  .rung{display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+  .rung:last-child{border-bottom:none}
+  .rnum{flex:none;width:26px;height:26px;border-radius:7px;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;font-family:var(--mono)}
+  .rung b{font-size:13.5px}.rung small{color:var(--muted);font-size:12.5px}
+  .rung code{font-family:var(--mono);font-size:11.5px;background:#f1f3f7;padding:1px 6px;border-radius:5px;color:#3b4658}
+  .pill{display:inline-block;font-family:var(--mono);font-size:10.5px;padding:2px 7px;border-radius:5px;margin-left:6px}
+  .pill.auto{background:var(--good-soft);color:var(--good)}.pill.goat{background:#f0e9ff;color:#7b3ff2}
+  .steps{font-family:var(--mono);font-size:12px;color:var(--muted);background:#fbfcfe;border:1px solid var(--line);border-radius:10px;padding:13px 15px;margin-top:6px;white-space:pre-wrap}
+  .steps b{color:var(--ink)}
+  footer{margin-top:26px;color:var(--muted);font-size:12.5px;text-align:center}
+  a{color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <span class="badge">cli-printing-press · applied to your program</span>
+    <h1>The TPM Printing Press</h1>
+    <div class="sub">The printing press turns any API into an agent-native CLI by finding its <b>Non-Obvious Insight</b> — the "secret identity" of the data. This is that idea, pointed at <b>your</b> program: <b>Unified Intake Backlog (UIB)</b> — one backlog for all low-discretionary engineering work (technology-lifecycle management: Photon OS upgrades, dependency/framework EOL migrations, cert rotations). Type a command; every answer is computed live against the program's 24 issues.</div>
+    <div class="flow">
+      <span><b>Request</b> <span style="opacity:.7">e.g. Photon upgrade</span></span><span>→</span><span><b>Gather</b> <span style="opacity:.7">why · how · supplemental · due-by</span></span><span>→</span><span><b>Ingest</b> <span style="opacity:.7">Jira backlog</span></span><span>→</span><span><b>Monitor</b></span><span>→</span><span><b>Complete</b></span>
+    </div>
+    <div class="noi">
+      <b>The NOI for UIB:</b> Your backlog <i>isn't</i> a list of tickets. It's a <b>launch-risk early-warning system</b> — and right now it's telling you the <i>canonical intake schema</i> is the keystone the whole program hangs on, while two security reviews sit unowned. The press surfaces that <i>before</i> standup does.
+    </div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="card" style="padding:0;border:none;background:transparent;margin-bottom:14px">
+        <div class="chips">
+          <span class="lbl">Learn</span>
+          <span class="chip" onclick="run('help')">help</span>
+          <span class="chip" onclick="run('noi')">noi</span>
+          <span class="chip" onclick="run('absorb')">absorb</span>
+          <span class="chip" onclick="run('print')">print</span>
+          <span class="lbl">Rung 1–3 · wrap + data layer</span>
+          <span class="chip" onclick="run('issue list')">issue&nbsp;list</span>
+          <span class="chip" onclick="run('sync')">sync</span>
+          <span class="chip" onclick="run('search ingest')">search&nbsp;ingest</span>
+          <span class="lbl">Rung 4–5 · the insight commands (only possible with local data)</span>
+          <span class="chip t5" onclick="run('stale')">stale</span>
+          <span class="chip t5" onclick="run('bottleneck')">bottleneck</span>
+          <span class="chip t5" onclick="run('load')">load</span>
+          <span class="chip t5" onclick="run('health')">health</span>
+          <span class="chip t5" onclick="run('forecast')">forecast</span>
+          <span class="chip t5" onclick="run('launch-readiness')">launch-readiness</span>
+          <span class="chip t5" onclick="run('status')">status</span>
+        </div>
+      </div>
+
+      <div class="term">
+        <div class="term-bar">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span class="term-title">tpm-pp-cli — ~/programs/unified-intake-backlog</span>
+        </div>
+        <div class="term-body" id="out"></div>
+        <div class="prompt-line">
+          <span class="ps1">uib ❯</span>
+          <input id="cmd" autocomplete="off" spellcheck="false" placeholder="type a command (try: bottleneck, forecast, status) and hit Enter">
+          <button class="runbtn" onclick="run(document.getElementById('cmd').value)">Run</button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>The creativity ladder</h2>
+        <div class="lead">Most API tools stop at Rung 1. The press climbs to 5. The top rungs are where a TPM gets value a dashboard can't give.</div>
+        <div class="rung"><div class="rnum">1</div><div><b>Wrap endpoints</b> <span class="pill auto">auto</span><br><small><code>issue list</code> — one-to-one with the API.</small></div></div>
+        <div class="rung"><div class="rnum">2</div><div><b>Output for agents</b> <span class="pill auto">auto</span><br><small><code>--json --compact</code> — 60–80% fewer tokens, typed exit codes.</small></div></div>
+        <div class="rung"><div class="rnum">3</div><div><b>Local data layer</b> <span class="pill auto">auto</span><br><small><code>sync · search</code> — pull to local SQLite, query in ms, offline.</small></div></div>
+        <div class="rung"><div class="rnum">4</div><div><b>Workflow analytics</b> <span class="pill goat">GOAT</span><br><small><code>stale · load · orphans</code> — joins across resources.</small></div></div>
+        <div class="rung"><div class="rnum">5</div><div><b>Behavioral insight</b> <span class="pill goat">GOAT</span><br><small><code>health · bottleneck · forecast · status</code> — the launch-risk read. Nobody else is here.</small></div></div>
+      </div>
+
+      <div class="card">
+        <h2>What a TPM does with it</h2>
+        <div class="lead">Instead of clicking through Jira and hand-writing status, you (or your agent) run one command and get the risk read — already written, every claim traceable to an issue.</div>
+        <div class="steps">$ tpm-pp-cli <b>bottleneck</b>   <span style="color:#9aa6b6"># the one unblock that frees the most work</span>
+$ tpm-pp-cli <b>status</b>       <span style="color:#9aa6b6"># the weekly update, auto-written</span></div>
+      </div>
+
+      <div class="card">
+        <h2>Print this for real</h2>
+        <div class="lead">This page simulates the output. To generate the actual Go CLI + MCP server against live Jira:</div>
+        <div class="steps">$ <b>go install</b> github.com/mvanhorn/cli-printing-press/v4/cmd/printing-press@latest
+$ git clone …/cli-printing-press && <b>claude --plugin-dir .</b>
+
+  <span style="color:var(--accent)">/printing-press Jira</span>      <span style="color:#9aa6b6"># prints jira-pp-cli + jira-pp-mcp</span>
+  <span style="color:#9aa6b6"># then: jira-pp-cli sync && jira-pp-cli bottleneck</span></div>
+        <div class="lead" style="margin-top:12px;margin-bottom:0"><b>Note:</b> live OAuth was flaky this session, so this runs on a synthetic model of UIB. The shape is real; swap in a Jira export (or live sync) and the same commands run on your actual tickets.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Built on the ideas in <a href="https://github.com/mvanhorn/cli-printing-press" target="_blank">mvanhorn/cli-printing-press</a> ·
+    Data is a synthetic model of the UIB program. Every number below is computed live in your browser.
+  </footer>
+</div>
+
+<script>
+/* ---------- PROGRAM: Unified Intake Backlog (UIB) ---------- */
+/* request -> gather (why/how/supplemental/due-by) -> ingest (Jira) -> monitor -> complete */
+const PROGRAM='Unified Intake Backlog';
+const LAUNCH_IN_DAYS=21;   // ~3 weeks out
+const VELOCITY=14;         // pts/week, trailing 4-wk average
+const CAP=10;              // ~pts per person per sprint
+// st: done|in-progress|in-review|blocked|backlog ; pr:{state:'merged'|'open'|'none',age}
+const ISSUES=[
+ {id:'UIB-1', t:'Canonical intake schema (why/how/supplemental/due-by)', team:'Data',         who:'Priya', st:'in-progress', prio:'P0', pts:8, age:24, idle:2,  by:[],            crit:true,  pr:{state:'open',age:9}},
+ {id:'UIB-2', t:'Request intake API (POST /requests)',                   team:'Platform',     who:'Diego', st:'in-progress', prio:'P0', pts:8, age:22, idle:1,  by:['UIB-1'],     crit:true,  pr:{state:'open',age:3}},
+ {id:'UIB-3', t:'Intake web form UI',                                    team:'Frontend',     who:'Lena',  st:'in-review',   prio:'P1', pts:5, age:18, idle:4,  by:['UIB-1'],     crit:true,  pr:{state:'open',age:6}},
+ {id:'UIB-4', t:'Field validation (required: why / how / due-by)',       team:'Data',         who:'Priya', st:'blocked',     prio:'P0', pts:5, age:20, idle:9,  by:['UIB-1'],     crit:true,  pr:{state:'none',age:0}},
+ {id:'UIB-5', t:'Supplemental details + attachments',                    team:'Frontend',     who:'Lena',  st:'blocked',     prio:'P1', pts:5, age:18, idle:8,  by:['UIB-3','UIB-4'], crit:true, pr:{state:'none',age:0}},
+ {id:'UIB-6', t:'Jira ingestion service (create backlog issues)',        team:'Integrations', who:'Diego', st:'in-progress', prio:'P0', pts:8, age:16, idle:1,  by:['UIB-2'],     crit:true,  pr:{state:'open',age:1}},
+ {id:'UIB-7', t:'Field mapping → Jira fields',                           team:'Integrations', who:'Diego', st:'backlog',     prio:'P0', pts:5, age:15, idle:15, by:['UIB-1','UIB-6'], crit:true, pr:{state:'none',age:0}},
+ {id:'UIB-8', t:'Dedup / idempotency on ingest',                         team:'Integrations', who:'Diego', st:'backlog',     prio:'P1', pts:5, age:11, idle:11, by:['UIB-6'],     crit:false, pr:{state:'none',age:0}},
+ {id:'UIB-9', t:'Monitor dashboard (aging, SLA)',                        team:'Platform',     who:'Omar',  st:'backlog',     prio:'P0', pts:5, age:8,  idle:8,  by:['UIB-6'],     crit:true,  pr:{state:'none',age:0}},
+ {id:'UIB-10',t:'SLA + due-by alerting',                                 team:'Platform',     who:'Omar',  st:'backlog',     prio:'P1', pts:3, age:9,  idle:9,  by:['UIB-9'],     crit:false, pr:{state:'none',age:0}},
+ {id:'UIB-11',t:'Completion closeout flow',                              team:'Frontend',     who:'Sam',   st:'backlog',     prio:'P1', pts:5, age:10, idle:10, by:['UIB-6'],     crit:false, pr:{state:'none',age:0}},
+ {id:'UIB-12',t:'Verification on complete (auto-check)',                 team:'Data',         who:'Maya',  st:'backlog',     prio:'P1', pts:3, age:9,  idle:9,  by:['UIB-11'],    crit:false, pr:{state:'none',age:0}},
+ {id:'UIB-13',t:'Requester notifications (status changes)',             team:'Platform',     who:'Omar',  st:'in-progress', prio:'P2', pts:3, age:7,  idle:2,  by:['UIB-2'],     crit:false, pr:{state:'open',age:2}},
+ {id:'UIB-14',t:'Auth / SSO for intake',                                 team:'Platform',     who:'Priya', st:'done',        prio:'P0', pts:3, age:26, idle:3,  by:[],            crit:true,  pr:{state:'merged',age:0}},
+ {id:'UIB-15',t:'Feature flag: intake_v1',                               team:'Platform',     who:'Priya', st:'done',        prio:'P2', pts:2, age:25, idle:5,  by:[],            crit:true,  pr:{state:'merged',age:0}},
+ {id:'UIB-16',t:'Analytics: intake funnel events',                       team:'Data',         who:'Maya',  st:'backlog',     prio:'P2', pts:3, age:12, idle:12, by:['UIB-1'],     crit:false, pr:{state:'none',age:0}},
+ {id:'UIB-17',t:'Backlog triage routing (auto team assignment)',         team:'Integrations', who:'Diego', st:'backlog',     prio:'P1', pts:5, age:13, idle:13, by:['UIB-6','UIB-7'], crit:false, pr:{state:'none',age:0}},
+ {id:'UIB-18',t:'Security review — PII in supplemental data',            team:'Security',     who:null,    st:'backlog',     prio:'P0', pts:3, age:7,  idle:7,  by:['UIB-1'],     crit:true,  pr:{state:'none',age:0}},
+ {id:'UIB-19',t:'Rollout plan + kill switch',                            team:'Platform',     who:'Priya', st:'in-progress', prio:'P0', pts:3, age:6,  idle:1,  by:['UIB-14','UIB-9'], crit:true, pr:{state:'open',age:1}},
+ {id:'UIB-20',t:'Pilot cohort (2 eng teams)',                            team:'Platform',     who:'Omar',  st:'backlog',     prio:'P1', pts:2, age:5,  idle:5,  by:['UIB-19'],    crit:false, pr:{state:'none',age:0}},
+ {id:'UIB-21',t:'Legacy ad-hoc request deprecation',                     team:'Frontend',     who:'Sam',   st:'backlog',     prio:'P2', pts:3, age:14, idle:14, by:['UIB-11'],    crit:false, pr:{state:'none',age:0}},
+ {id:'UIB-22',t:'Load test ingest pipeline',                             team:'Integrations', who:null,    st:'backlog',     prio:'P1', pts:3, age:9,  idle:9,  by:['UIB-6'],     crit:false, pr:{state:'none',age:0}},
+ {id:'UIB-23',t:'Access-control review (who can submit / triage)',       team:'Security',     who:null,    st:'backlog',     prio:'P0', pts:5, age:7,  idle:7,  by:['UIB-2','UIB-18'], crit:true, pr:{state:'none',age:0}},
+ {id:'UIB-24',t:'On-call runbook for intake service',                    team:'Platform',     who:'Omar',  st:'backlog',     prio:'P2', pts:2, age:4,  idle:4,  by:['UIB-19'],    crit:false, pr:{state:'none',age:0}},
+];
+const open=ISSUES.filter(i=>i.st!=='done');
+const done=ISSUES.filter(i=>i.st==='done');
+
+/* ---------- helpers ---------- */
+const out=document.getElementById('out');
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function pad(s,n){s=String(s);return s.length>=n?s.slice(0,n):s+' '.repeat(n-s.length);}
+function padL(s,n){s=String(s);return s.length>=n?s:' '.repeat(n-s.length)+s;}
+function exit(code,label){return `\n<span class="o-dim">exit ${code} · ${label}</span>`;}
+function blocksCount(id){return open.filter(i=>i.by.includes(id)).length;}
+function blast(id){const seen=new Set(),stack=[id];while(stack.length){const cur=stack.pop();open.forEach(i=>{if(i.by.includes(cur)&&!seen.has(i.id)){seen.add(i.id);stack.push(i.id);}});}return seen;}
+function bottleneckRanked(){
+  return open.map(i=>({id:i.id,t:i.t,direct:blocksCount(i.id),blast:blast(i.id).size,idle:i.idle,crit:i.crit,st:i.st,pr:i.pr}))
+    .filter(x=>x.direct>0).sort((a,b)=>b.blast-a.blast||b.direct-a.direct);
+}
+function loadByPerson(){
+  const m={};
+  open.forEach(i=>{const k=i.who||'(unassigned)';(m[k]=m[k]||{pts:0,n:0,crit:0});m[k].pts+=i.pts;m[k].n++;if(i.crit)m[k].crit++;});
+  return Object.entries(m).map(([who,v])=>({who,...v})).sort((a,b)=>b.pts-a.pts);
+}
+function computeForecast(){
+  const remaining=open.reduce((a,i)=>a+i.pts,0);
+  const critRemaining=open.filter(i=>i.crit).reduce((a,i)=>a+i.pts,0);
+  const p2=open.filter(i=>i.prio==='P2').reduce((a,i)=>a+i.pts,0);
+  const weeksNeeded=+(remaining/VELOCITY).toFixed(1);
+  const projDays=Math.round(weeksNeeded*7);
+  const slip=projDays-LAUNCH_IN_DAYS;
+  const critWeeks=+(critRemaining/VELOCITY).toFixed(1);
+  const critSlip=Math.round(critWeeks*7-LAUNCH_IN_DAYS);
+  return {remaining,critRemaining,p2,weeksNeeded,projDays,slip,critWeeks,critSlip};
+}
+
+/* ---------- commands ---------- */
+const CMD={};
+
+CMD.help=()=>`<span class="o-h">tpm-pp-cli</span> <span class="o-dim">— the launch-risk early-warning CLI (printed by the press)</span>
+
+<span class="o-key">LEARN</span>
+  noi                 the Non-Obvious Insight: why a backlog is a risk system
+  absorb              the absorb manifest — what we match, then beat
+  print               how to print this against your live Jira
+
+<span class="o-key">RUNG 1–3  </span><span class="o-dim">wrap + local data layer (auto-generated)</span>
+  issue list          wrap the API surface  <span class="o-dim">(--compact for agents)</span>
+  sync                pull the program into local SQLite
+  search <q>          full-text search the local mirror
+
+<span class="o-key">RUNG 4–5  </span><span class="o-dim">the GOAT insight commands (need local data)</span>
+  stale [--days 7]    work that has gone quiet
+  bottleneck          the blockers gating the most downstream work
+  load                open points per assignee — find the single point of failure
+  orphans             critical work with no owner
+  health              composite launch-health score (0–100)
+  forecast            velocity vs. remaining vs. the date
+  launch-readiness    GO / NO-GO gate check
+  status              auto-write the weekly program status
+
+<span class="o-dim">${PROGRAM} · ${open.length} open / ${ISSUES.length} issues · launch in ${LAUNCH_IN_DAYS} days</span>`;
+
+CMD.noi=()=>`<span class="o-h">THE NON-OBVIOUS INSIGHT</span>
+
+  "Your backlog isn't a list of tickets. It's a <span class="o-good">launch-risk early-warning
+   system.</span> Every stale blocker and lopsided owner is a signal a date
+   will slip — before anyone says so in standup."
+
+<span class="o-key">Tool</span>          <span class="o-key">What they think it is</span>     <span class="o-key">What it actually is</span>
+<span class="o-dim">────────────────────────────────────────────────────────────────</span>
+Jira/Linear   issue tracker            a launch-risk early-warning system
+GitHub        a code host              a delivery-confidence fingerprint
+Slack         messaging                where a program is <span class="o-warn">silently</span> stuck
+Calendar      meetings                 where decisions go to die
+
+<span class="o-dim">For UIB specifically: the canonical intake schema (UIB-1) is the keystone —
+almost every open issue traces back to it. Run 'bottleneck' to see it.</span>`;
+
+CMD.absorb=()=>`<span class="o-h">ECOSYSTEM ABSORB MANIFEST</span> <span class="o-dim">— Layer 1: match. Layer 2: transcend.</span>
+
+<span class="o-key">ABSORB</span> <span class="o-dim">(features existing tools already ship — we must match)</span>
+  ✓ jira-cli          JQL search, sprint board, transitions
+  ✓ linear-cli        issue CRUD, branch-from-issue, my-issues
+  ✓ gh                pr list/status, review state
+  ✓ slack mcp         channel read, thread fetch
+
+<span class="o-key">TRANSCEND</span> <span class="o-good">(only possible once it's all in local SQLite — no wrapper can)</span>
+  ★ bottleneck        join the blocker graph → biggest blast radius
+  ★ load              join assignee × open points → single point of failure
+  ★ forecast          join velocity × remaining scope × the date
+  ★ health            composite of stale / blocked / PR-latency / unowned-crit
+  ★ status            auto-write the weekly rollup from all of the above
+
+<span class="o-dim">Anti-gaming rule: table-stakes (absorb) ship BEFORE novel (transcend).</span>`;
+
+CMD.print=()=>`<span class="o-h">PRINT THIS FOR REAL</span>
+
+  $ go install github.com/mvanhorn/cli-printing-press/v4/cmd/printing-press@latest
+  $ git clone https://github.com/mvanhorn/cli-printing-press.git
+  $ cd cli-printing-press && claude --plugin-dir .
+
+  <span class="o-good">/printing-press Jira</span>      <span class="o-dim"># → jira-pp-cli + jira-pp-mcp</span>
+
+  Then drive it like an agent would:
+  $ jira-pp-cli sync --project UIB
+  $ jira-pp-cli bottleneck --json | jq
+  $ jira-pp-cli status --week
+
+<span class="o-dim">The 'transcend' commands are generated from the Project-Management domain
+archetype — detected automatically from your Jira schema.</span>`;
+
+CMD['issue list']=()=>{
+  let r=`<span class="o-dim">Showing ${ISSUES.length} issues. Narrow with: --team, --status, --json --select. (--compact shown)</span>\n\n`;
+  r+=`<span class="o-key">${pad('ID',8)}${pad('PRIO',5)}${pad('STATUS',13)}${pad('WHO',7)}${padL('PTS',4)}  TITLE</span>\n`;
+  ISSUES.forEach(i=>{const c=i.st==='blocked'?'o-bad':i.st==='done'?'o-good':'o-dim';
+    r+=`${pad(i.id,8)}${pad(i.prio,5)}<span class="${c}">${pad(i.st,13)}</span>${pad(i.who||'—',7)}${padL(i.pts,4)}  ${esc(i.t)}\n`;});
+  return r+exit(0,'ok');
+};
+
+CMD.sync=()=>`<span class="o-dim">syncing ${PROGRAM} → ~/.tpm-pp/uib.db (SQLite, FTS5)</span>
+  resources   issues, blockers, pull_requests, assignees
+  pulled      ${ISSUES.length} issues · ${ISSUES.reduce((a,i)=>a+i.by.length,0)} blocker edges · ${ISSUES.filter(i=>i.pr.state!=='none').length} PRs
+  index       FTS5 over titles + bodies
+  cursor      saved (next sync is incremental: --since)
+<span class="o-good">✓ local mirror ready — insight commands now run in ~50ms, offline</span>${exit(0,'ok')}`;
+
+CMD.search=(args)=>{
+  const q=(args||'').trim().toLowerCase();
+  if(!q) return `<span class="o-warn">usage: search <query></span>`+exit(2,'usage');
+  const hits=ISSUES.filter(i=>i.t.toLowerCase().includes(q)||i.team.toLowerCase().includes(q));
+  if(!hits.length) return `<span class="o-dim">no matches for "${esc(q)}"</span>`+exit(3,'not found');
+  let r=`<span class="o-dim">${hits.length} match(es) for "${esc(q)}" — local FTS5</span>\n\n`;
+  hits.forEach(i=>r+=`  ${pad(i.id,8)} <span class="o-dim">${pad(i.st,12)}</span> ${esc(i.t)}\n`);
+  return r+exit(0,'ok');
+};
+
+CMD.stale=(args)=>{
+  let days=7;const m=(args||'').match(/--days\s+(\d+)/);if(m)days=+m[1];
+  const s=open.filter(i=>i.idle>days).sort((a,b)=>b.idle-a.idle);
+  let r=`<span class="o-h">STALE</span> <span class="o-dim">— open work untouched > ${days} days (a silent slip signal)</span>\n\n`;
+  r+=`<span class="o-key">${pad('ID',8)}${padL('IDLE',5)}  ${pad('STATUS',12)}${pad('PRIO',5)}TITLE</span>\n`;
+  s.forEach(i=>{const c=i.idle>=12?'o-bad':'o-warn';const flag=i.crit?' <span class="o-bad">⚑crit</span>':'';
+    r+=`${pad(i.id,8)}<span class="${c}">${padL(i.idle+'d',5)}</span>  ${pad(i.st,12)}${pad(i.prio,5)}${esc(i.t)}${flag}\n`;});
+  const crit=s.filter(i=>i.crit).length;
+  r+=`\n<span class="o-warn">${s.length} stale · ${crit} on the critical path.</span> The critical-path ones are what will move the date.`;
+  return r+exit(crit>0?2:0,crit>0?'attention':'ok');
+};
+
+CMD.orphans=()=>{
+  const o=open.filter(i=>!i.who);
+  let r=`<span class="o-h">ORPHANS</span> <span class="o-dim">— open work with no owner</span>\n\n`;
+  o.forEach(i=>{const f=i.crit?' <span class="o-bad">⚑crit</span>':'';r+=`  ${pad(i.id,8)}${pad(i.prio,5)}${esc(i.t)}${f}\n`;});
+  const crit=o.filter(i=>i.crit).map(i=>i.id);
+  r+=`\n<span class="o-bad">${crit.length} unowned items are on the critical path: ${crit.join(', ')}.</span> Both are Security reviews (PII + access-control) — staff them today.`;
+  return r+exit(2,'attention');
+};
+
+CMD.load=()=>{
+  const arr=loadByPerson();const max=arr[0].pts;
+  const topB=bottleneckRanked()[0];
+  const bOwner=ISSUES.find(i=>i.id===topB.id).who;
+  // person who owns the most bottleneck blast
+  const ranked=bottleneckRanked();
+  const ownerBlast={};
+  ranked.forEach(x=>{const w=ISSUES.find(i=>i.id===x.id).who;if(w)ownerBlast[w]=(ownerBlast[w]||0)+x.blast;});
+  let r=`<span class="o-h">LOAD</span> <span class="o-dim">— open points per assignee (capacity ≈ ${CAP} pts/sprint)</span>\n\n`;
+  arr.forEach(a=>{const bars=Math.round(a.pts/max*18);const over=a.pts>CAP;
+    const bar=`<span class="${over?'o-bad':'o-good'}">${'█'.repeat(bars)}</span>${'░'.repeat(18-bars)}`;
+    r+=`  ${pad(a.who,13)}${bar} ${padL(a.pts,3)}pt <span class="o-dim">(${a.n} open, ${a.crit} crit)</span>\n`;});
+  const top=arr[0];
+  r+=`\n<span class="o-bad">${top.who} is the single point of failure:</span> ${top.pts} open pts and owns the entire ingest backbone (intake API, ingestion service, field mapping). If ${top.who} is out, ingest — and the launch — stop.`;
+  return r+exit(2,'attention');
+};
+
+CMD.bottleneck=()=>{
+  const ranked=bottleneckRanked().slice(0,5);
+  let r=`<span class="o-h">BOTTLENECK</span> <span class="o-dim">— blockers ranked by downstream blast radius</span>\n<span class="o-dim">(transitive; a stateless API wrapper cannot compute this)</span>\n\n`;
+  r+=`<span class="o-key">${pad('ID',8)}${padL('BLAST',6)}${padL('DIRECT',7)}  ${pad('STATUS',13)}TITLE</span>\n`;
+  ranked.forEach(x=>{const c=x.blast>=6?'o-bad':'o-warn';
+    r+=`${pad(x.id,8)}<span class="${c}">${padL(x.blast,6)}</span>${padL(x.direct,7)}  ${pad(x.st,13)}${esc(x.t)}\n`;});
+  const top=ranked[0];const chain=[...blast(top.id)];
+  r+=`\n<span class="o-bad">${top.id} (${esc(top.t)}) is the keystone.</span> It transitively blocks ${top.blast} of ${open.length} open issues — almost the whole program.\n`;
+  r+=`It's only <span class="o-warn">in-progress</span> with a PR aging <span class="o-bad">${top.pr.age} days</span> in review. Land this one item and the board unlocks.`;
+  return r+exit(2,'attention');
+};
+
+CMD.health=()=>{
+  const o=open.length;
+  const stale=open.filter(i=>i.idle>7);
+  const blocked=open.filter(i=>i.st==='blocked');
+  const unCrit=open.filter(i=>i.crit&&!i.who);
+  const staleCrit=open.filter(i=>i.crit&&i.idle>7);
+  const maxPr=Math.max(...ISSUES.map(i=>i.pr.state==='open'?i.pr.age:0));
+  const topB=bottleneckRanked()[0];
+  const pen=[
+    {n:'stale ratio',        v:+((stale.length/o)*30).toFixed(1), d:`${stale.length}/${o} idle>7d`},
+    {n:'blocked ratio',      v:+((blocked.length/o)*20).toFixed(1), d:`${blocked.length} blocked`},
+    {n:'unowned critical',   v:unCrit.length*4, d:unCrit.map(i=>i.id).join(', ')||'none'},
+    {n:'stale on crit-path', v:staleCrit.length*3, d:staleCrit.map(i=>i.id).join(', ')},
+    {n:'PR review latency',  v:maxPr>7?6:0, d:`oldest open PR ${maxPr}d`},
+    {n:'bottleneck severity',v:topB.blast>=5?8:0, d:`${topB.id} blocks ${topB.blast}`},
+  ];
+  const total=pen.reduce((a,p)=>a+p.v,0);
+  const score=Math.max(0,Math.round(100-total));
+  const grade=score>=85?['A','o-good']:score>=70?['B','o-good']:score>=55?['C','o-warn']:score>=40?['D','o-warn']:['F','o-bad'];
+  let r=`<span class="o-h">HEALTH</span> <span class="o-dim">— composite launch-health (100 = clean)</span>\n\n`;
+  r+=`  <span class="${grade[1]}" style="font-size:18px">${score}/100  ·  grade ${grade[0]}</span>\n\n`;
+  r+=`<span class="o-key">  penalty                  pts   detail</span>\n`;
+  pen.forEach(p=>r+=`  ${pad(p.n,24)}<span class="o-warn">${padL('-'+p.v,4)}</span>   <span class="o-dim">${esc(p.d)}</span>\n`);
+  r+=`\n<span class="o-warn">Verdict: AT RISK.</span> Dragged down by stale critical-path work and two unowned P0 security reviews — not by raw blocked count. That's the read standup won't give you.`;
+  return r+exit(2,'attention');
+};
+
+CMD.forecast=()=>{
+  const f=computeForecast();
+  let r=`<span class="o-h">FORECAST</span> <span class="o-dim">— velocity vs. remaining vs. the date</span>\n\n`;
+  r+=`  remaining scope     <span class="o-warn">${f.remaining} pts</span>  (${open.length} open issues)\n`;
+  r+=`  trailing velocity   ${VELOCITY} pts/week\n`;
+  r+=`  weeks needed        <span class="o-bad">${f.weeksNeeded}</span>     weeks available <span class="o-good">${+(LAUNCH_IN_DAYS/7).toFixed(1)}</span>\n`;
+  r+=`  projected finish    today + ${f.projDays}d  <span class="o-bad">(${f.slip>0?'+'+f.slip+'d past launch':'on time'})</span>\n\n`;
+  r+=`<span class="o-bad">Projected slip: ~${f.slip} days.</span> Scope cuts modeled:\n`;
+  r+=`  • cut all P2 (${f.p2} pts) → ${((f.remaining-f.p2)/VELOCITY).toFixed(1)} wks  <span class="o-warn">still slips</span>\n`;
+  r+=`  • critical path only (${f.critRemaining} pts) → ${f.critWeeks} wks  <span class="o-warn">slips ~${f.critSlip}d</span>\n\n`;
+  r+=`<span class="o-dim">Honest read: even a critical-path-only scope misses the date at ${VELOCITY} pts/wk.\nDecision needed: move the date, add capacity, or descope below the critical path.</span>`;
+  return r+exit(2,'attention');
+};
+
+CMD['launch-readiness']=()=>{
+  const f=computeForecast();
+  const openP0crit=open.filter(i=>i.prio==='P0'&&i.crit);
+  const blockedCrit=open.filter(i=>i.crit&&i.st==='blocked');
+  const openCritPRs=ISSUES.filter(i=>i.crit&&i.pr.state==='open');
+  const sec=open.filter(i=>i.team==='Security');
+  const rollout=ISSUES.find(i=>i.id==='UIB-19');
+  const gates=[
+    {n:'No open P0 on critical path', pass:openP0crit.length===0, d:`${openP0crit.length} open: ${openP0crit.map(i=>i.id).join(', ')}`},
+    {n:'No blocked critical items',   pass:blockedCrit.length===0, d:`${blockedCrit.length}: ${blockedCrit.map(i=>i.id).join(', ')}`},
+    {n:'Critical PRs merged',         pass:openCritPRs.length===0, d:`${openCritPRs.length} still open: ${openCritPRs.map(i=>i.id).join(', ')}`},
+    {n:'Security reviews cleared',    pass:sec.every(i=>i.st==='done'), d:`open: ${sec.filter(i=>i.st!=='done').map(i=>i.id).join(', ')}`},
+    {n:'Rollout + kill switch ready', pass:rollout.st==='done', d:`${rollout.id} is ${rollout.st}`},
+    {n:'Forecast fits the date',      pass:f.slip<=0, d:`slips ~${f.slip}d at ${VELOCITY} pts/wk`},
+  ];
+  const passed=gates.filter(g=>g.pass).length;
+  let r=`<span class="o-h">LAUNCH-READINESS</span> <span class="o-dim">— GO / NO-GO gate · launch in ${LAUNCH_IN_DAYS}d</span>\n\n`;
+  gates.forEach(g=>{r+=`  ${g.pass?'<span class="o-good">✓ PASS</span>':'<span class="o-bad">✗ FAIL</span>'}  ${pad(g.n,32)} <span class="o-dim">${esc(g.d)}</span>\n`;});
+  r+=`\n  <span class="o-bad" style="font-size:16px">VERDICT: NO-GO  (${passed}/${gates.length} gates)</span>\n`;
+  r+=`<span class="o-dim">  The one-screen artifact for the launch review — every FAIL links to its issues.</span>`;
+  return r+exit(2,'not ready');
+};
+
+CMD.status=()=>{
+  const f=computeForecast();
+  const donePts=done.reduce((a,i)=>a+i.pts,0);
+  const totalPts=ISSUES.reduce((a,i)=>a+i.pts,0);
+  const topB=bottleneckRanked()[0];
+  const topLoad=loadByPerson()[0];
+  const staleN=open.filter(i=>i.idle>7).length;
+  const staleCritN=open.filter(i=>i.crit&&i.idle>7).length;
+  const sec=open.filter(i=>i.team==='Security'&&!i.who).map(i=>i.id);
+  const today=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  return `<span class="o-h">WEEKLY STATUS — auto-written</span> <span class="o-dim">(the part TPMs hate writing)</span>
+<span class="o-dim">────────────────────────────────────────────────────────────</span>
+<span class="o-key">${PROGRAM} — week of ${today}</span>
+Status: <span class="o-bad">🔴 At Risk</span>   ·   Launch target: in ${LAUNCH_IN_DAYS} days
+
+<span class="o-key">Progress.</span> ${done.length}/${ISSUES.length} issues done (${donePts}/${totalPts} pts).
+Auth + flag foundations are in; the intake → ingest spine is mid-build.
+
+<span class="o-key">Top risk.</span> <span class="o-warn">${topB.id} — ${esc(topB.t)}</span> is the keystone:
+it blocks ${topB.blast} of ${open.length} open issues and sits in a PR aging ${topB.pr.age} days.
+${topLoad.who} is a single point of failure (${topLoad.pts} open pts, owns the ingest backbone).
+
+<span class="o-key">Red flags.</span> ${sec.length} critical security reviews unowned (${sec.join(', ')}).
+${staleN} items stale >7d, ${staleCritN} of them on the critical path.
+
+<span class="o-key">Forecast.</span> ~${f.slip}-day slip at current velocity; even a critical-path-only
+scope misses the date. A descope/date decision is unavoidable.
+
+<span class="o-key">Asks (decide by Fri).</span>
+  1. Staff ${sec.join(' + ')} (Security) — unowned and on the critical path.
+  2. Review the ${topB.pr.age}-day-old PR on ${topB.id} to unlock the ingest spine.
+  3. Choose: move the date, add capacity, or descope below critical path.
+<span class="o-dim">────────────────────────────────────────────────────────────
+Generated from sync'd data. Every claim above traces to an issue.</span>${exit(0,'ok')}`;
+};
+
+/* ---------- runner ---------- */
+function emit(html){out.innerHTML+=html+'\n\n';out.scrollTop=out.scrollHeight;}
+function run(raw){
+  const inputEl=document.getElementById('cmd');
+  let cmd=(raw||'').trim();if(!cmd)return;
+  inputEl.value='';
+  emit(`<span class="o-good">uib ❯</span> <span style="color:#d7e0ee">${esc(cmd)}</span>`);
+  if(cmd.toLowerCase()==='clear'){out.innerHTML='';return;}
+  let handler=null,args='';const lower=cmd.toLowerCase();
+  const keys=Object.keys(CMD).sort((a,b)=>b.length-a.length);
+  for(const k of keys){if(lower===k){handler=CMD[k];break;}if(lower.startsWith(k+' ')){handler=CMD[k];args=cmd.slice(k.length+1);break;}}
+  if(!handler){emit(`<span class="o-bad">unknown command: ${esc(cmd.split(' ')[0])}</span>  <span class="o-dim">try 'help'</span>`+exit(2,'usage'));return;}
+  try{emit(handler(args));}catch(e){emit(`<span class="o-bad">error: ${esc(e.message)}</span>`);}
+}
+document.getElementById('cmd').addEventListener('keydown',e=>{if(e.key==='Enter')run(e.target.value);});
+
+/* boot */
+emit(`<span class="o-dim">tpm-pp-cli v0.1 · printed by cli-printing-press · domain archetype: Project-Management</span>
+<span class="o-dim">Program: ${PROGRAM}. Local mirror loaded. Type</span> <span class="o-good">help</span><span class="o-dim">, or click a command above.</span>
+<span class="o-dim">Start with</span> <span class="o-good">bottleneck</span> <span class="o-dim">or</span> <span class="o-good">status</span><span class="o-dim">.</span>`);
+</script>
+</body>
+</html>

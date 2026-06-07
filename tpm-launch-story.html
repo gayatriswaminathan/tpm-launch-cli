@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Why a TPM is shipping a CLI instead of slides</title>
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#fbfaf8; --ink:#23252b; --muted:#6b7280; --line:#ececec;
+    --accent:#2f6df6; --good:#1f9d62; --warn:#c4860a; --bad:#d94b3b;
+    --bad-soft:#fdeceA; --warn-soft:#fdf5e6; --good-soft:#eaf7f0; --blue-soft:#eef3fe;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,sans-serif;
+    --serif:'Iowan Old Style','Palatino Linotype',Georgia,serif;
+    --mono:ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.65;-webkit-font-smoothing:antialiased}
+  .page{max-width:680px;margin:0 auto;padding:0 24px}
+  .hero{padding:80px 0 46px;text-align:center}
+  .kicker{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:18px}
+  h1{font-family:var(--serif);font-size:40px;line-height:1.18;letter-spacing:-.01em;margin:0 0 18px;font-weight:600}
+  .hero p{font-size:18px;color:var(--muted);max-width:560px;margin:0 auto}
+  .scrollcue{margin-top:38px;color:var(--muted);font-size:13px;animation:bob 2s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+  .ch{padding:50px 0;border-top:1px solid var(--line)}
+  .chlabel{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:14px}
+  .ch h2{font-family:var(--serif);font-size:26px;line-height:1.25;margin:0 0 16px;font-weight:600;letter-spacing:-.01em}
+  .ch p{font-size:17.5px;margin:0 0 16px}
+  .ch p.small{font-size:15px;color:var(--muted)}
+  b{font-weight:650}
+  .qstream{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+  .qchip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 15px;font-size:14.5px}
+  .qchip .who{color:var(--muted);font-size:12px;margin-left:6px}
+  .appr{border:1px solid var(--line);border-radius:14px;padding:17px 20px;margin-bottom:11px;background:#fff}
+  .appr.win{border-color:#bcd0fb;background:var(--blue-soft)}
+  .ah{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .aname{font-weight:700;font-size:17px}
+  .appr.win .aname{color:var(--accent)}
+  .atag{font-size:13px;color:var(--muted)}
+  .how{font-size:15.5px;margin:0 0 8px}
+  .verline{font-size:14.5px;margin:0}
+  .verline .lbl{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:6px;margin-right:8px}
+  .verline.b .lbl{background:var(--bad-soft);color:var(--bad)}
+  .verline.g .lbl{background:var(--good-soft);color:var(--good)}
+  .cmp{width:100%;border-collapse:collapse;margin:20px 0 6px;font-size:14.5px}
+  .cmp th,.cmp td{text-align:center;padding:10px 8px;border-bottom:1px solid var(--line)}
+  .cmp th:first-child,.cmp td:first-child{text-align:left;color:var(--muted);font-weight:500}
+  .cmp th{font-size:13px;color:var(--muted);font-weight:700}
+  .cmp th.win,.cmp td.win{background:var(--blue-soft);color:var(--accent);font-weight:700}
+  .cmp tr:last-child td{border-bottom:none}
+  .panel{margin:18px 0 6px;padding:18px 20px;border-radius:14px;border:1px solid var(--line);background:#fff;font-size:16.5px}
+  .panel.good{background:var(--good-soft);border-color:#cdeadb}
+  .panel.warn{background:var(--warn-soft);border-color:#f2e2bf}
+  .panel p{margin:0;font-size:16.5px}
+  .flow{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .flow .step{flex:1;min-width:130px;background:#fff;border:1px solid #cdddfb;border-radius:10px;padding:10px 13px;font-size:13px;display:flex;flex-direction:column;gap:1px}
+  .flow .step b{font-size:14px;color:var(--accent)}
+  .flow .step span{color:var(--muted);font-size:12px}
+  .flow .arw{display:flex;align-items:center;color:var(--accent);font-weight:700}
+  @media(max-width:520px){.flow .arw{display:none}}
+  .find{border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;margin:18px 0 6px}
+  .frow{padding:15px 18px;border-bottom:1px solid var(--line)}
+  .frow:last-child{border-bottom:none}
+  .frow.call{background:var(--warn-soft)}
+  .fh{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .ftext{font-size:16px;margin:0}
+  .ftext b{font-weight:650}
+  .fcmd{font-family:var(--mono);font-size:12.5px;color:var(--accent);background:var(--blue-soft);padding:4px 10px;border-radius:7px;white-space:nowrap;flex:none}
+  .fnote{font-size:13px;color:var(--muted);margin:6px 0 0}
+  .fnote b{color:var(--ink);font-weight:600}
+  .run{background:#11151c;border-radius:12px;padding:16px 18px;margin:16px 0 6px;overflow-x:auto}
+  .run .cmt{color:#aab9cc}
+  .run code{display:block;color:#eaf0f8;font-family:var(--mono);font-size:13.5px;line-height:1.95;white-space:pre;background:none;padding:0}
+  .runnote{font-size:14.5px;color:#3c4350;margin:10px 0 0}
+  code{font-family:var(--mono);font-size:.9em;background:#f1f0ec;padding:1px 5px;border-radius:4px}
+  .gloss{border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;margin:18px 0 6px}
+  .grow{padding:15px 18px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:flex-start}
+  .grow:last-child{border-bottom:none}
+  .gterm{flex:none;width:96px}
+  .gterm b{font-size:15.5px;color:var(--accent)}
+  .gterm small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
+  .gdef{font-size:15.5px;margin:0}
+  .close{padding:58px 0 90px;text-align:center;border-top:1px solid var(--line)}
+  .close p{font-family:var(--serif);font-size:22px;line-height:1.45;max-width:540px;margin:0 auto 10px}
+  .close .by{font-size:13.5px;color:var(--muted);margin-top:16px}
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.in{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hero">
+    <div class="kicker">Field notes from a launch</div>
+    <h1>Why a TPM is shipping a CLI instead of slides</h1>
+    <p>A senior TPM got tired of guessing whether a launch would land, and taught a command line to read the backlog and call the risk before standup does.</p>
+    <div class="scrollcue">scroll</div>
+  </div>
+
+  <div class="ch reveal">
+    <div class="chlabel">A day in the life</div>
+    <h2>The same questions, all day, every day.</h2>
+    <p>A TPM's day is a stream of the same questions, from leadership, in standup, in your own head. Each one means digging through Jira by hand:</p>
+    <div class="qstream">
+      <span class="qchip">“Are we still on track for the date?”<span class="who">your VP</span></span>
+      <span class="qchip">“What's actually blocking us?”<span class="who">standup</span></span>
+      <span class="qchip">“Who's overloaded?”<span class="who">eng lead</span></span>
+      <span class="qchip">“What slipped this week?”<span class="who">you</span></span>
+      <span class="qchip">“Is anything critical unowned?”<span class="who">launch review</span></span>
+      <span class="qchip">“Send me a status by EOD?”<span class="who">everyone</span></span>
+    </div>
+    <p style="margin-top:22px">There are three ways a TPM answers these today. The third is the point of this page.</p>
+
+    <div class="appr">
+      <div class="ah"><span class="aname">1. Export and ask an LLM</span><span class="atag">the common move</span></div>
+      <p class="how">Export the board to a spreadsheet, paste it into ChatGPT or Claude, ask “what's at risk?”</p>
+      <p class="verline b"><span class="lbl">where it breaks</span>Stale the instant you export. The model eyeballs a flat table and cannot reliably or repeatably trace how tickets chain together. Ask twice, get two answers. A big board blows past its context limit, and nothing it says traces back to a ticket.</p>
+    </div>
+
+    <div class="appr">
+      <div class="ah"><span class="aname">2. Write a script or skill</span><span class="atag">the power user move</span></div>
+      <p class="how">Build a one off script that pulls the data and computes the answer yourself.</p>
+      <p class="verline b"><span class="lbl">where it breaks</span>Every new question is new code. It snaps when a Jira field changes. It is glued to one program, so the next TPM cannot reuse it. You have quietly become the maintainer of a tool instead of the person running the program.</p>
+    </div>
+
+    <div class="appr win">
+      <div class="ah"><span class="aname">3. Run the tool</span><span class="atag">what this is</span></div>
+      <p class="how">One command. It reads your backlog into a private local copy, then answers the same question the same way every time, and tells you how much of your data it could actually use.</p>
+      <p class="verline g"><span class="lbl">why it wins</span>Same answer twice. Fresh after a quick sync. Every claim traces to a ticket. Works on any program. Your AI assistant can call it too, so it works from real numbers instead of guessing. And it shows its blind spots instead of hiding them.</p>
+    </div>
+
+    <table class="cmp">
+      <tr><th></th><th>LLM and export</th><th>Custom script</th><th class="win">The tool</th></tr>
+      <tr><td>Same answer twice?</td><td>no</td><td>yes</td><td class="win">yes</td></tr>
+      <tr><td>Traces a chain of blockers?</td><td>unreliably</td><td>if you code it</td><td class="win">built in</td></tr>
+      <tr><td>Traceable to a ticket?</td><td>no</td><td>maybe</td><td class="win">yes</td></tr>
+      <tr><td>Works on any program?</td><td>paste again</td><td>no</td><td class="win">yes</td></tr>
+      <tr><td>Tells you its blind spots?</td><td>no</td><td>no</td><td class="win">yes</td></tr>
+    </table>
+  </div>
+
+  <div class="ch reveal">
+    <div class="chlabel">The idea</div>
+    <h2>Treat the backlog as an instrument, not a task list.</h2>
+    <p>Every one of those questions already has an answer sitting in your Jira: in the dependency links, the assignee fields, the dates. The problem was never missing information. It is that the signal is scattered across dozens of tickets, and no one joins it up while also doing the day job.</p>
+    <p>A list tells you what is there. An instrument tells you what it means: what is about to break, and what to look at first. That is what this does. It reads the backlog the way a sharp TPM would, in about a second. The goal is to make you faster and earlier, not to outsmart you.</p>
+  </div>
+
+  <div class="ch reveal">
+    <div class="chlabel">How it works</div>
+    <h2>It reads your Jira once, then keeps a private copy.</h2>
+    <p>The first run pulls your backlog into a small database file on your own machine, like a private spreadsheet it can read instantly. Every question after that runs off that local copy: fast, offline, and able to look across every ticket at once. That is what lets it follow a chain of blockers the live board cannot show you in one view.</p>
+    <div class="flow">
+      <span class="step"><b>1. sync</b><span>pull Jira into the local copy</span></span>
+      <span class="arw">›</span>
+      <span class="step"><b>2. ask</b><span>questions run on the copy</span></span>
+      <span class="arw">›</span>
+      <span class="step"><b>3. answer</b><span>fast, offline, traceable</span></span>
+    </div>
+  </div>
+
+  <div class="ch reveal">
+    <div class="chlabel">What it surfaces</div>
+    <h2>One run, on a sample program.</h2>
+    <p>Here is what a single run found on a sample program of 24 tickets. Each finding is tied to the command behind it, and to what your Jira would need for it to read this confidently.</p>
+    <div class="find">
+      <div class="frow">
+        <div class="fh"><p class="ftext"><b>One ticket is blocking 21 of the other 22.</b> A schema ticket nearly everything chains to, stuck in review for 9 days.</p><span class="fcmd">bottleneck</span></div>
+        <p class="fnote"><b>Needs:</b> dependencies modeled as Jira “is blocked by” links.</p>
+      </div>
+      <div class="frow">
+        <div class="fh"><p class="ftext"><b>One engineer holds about three times a healthy load,</b> and owns the core of the build.</p><span class="fcmd">load</span></div>
+        <p class="fnote"><b>Needs:</b> story points (or a consistent size field) and accurate assignees.</p>
+      </div>
+      <div class="frow">
+        <div class="fh"><p class="ftext"><b>Two required security reviews have no owner.</b></p><span class="fcmd">orphans</span></div>
+        <p class="fnote"><b>Needs:</b> the assignee field to be the real source of truth, not a Slack thread.</p>
+      </div>
+      <div class="frow">
+        <div class="fh"><p class="ftext"><b>At the entered pace, about 27 days late.</b></p><span class="fcmd">forecast</span></div>
+        <p class="fnote"><b>Needs:</b> a velocity you supply. Change it and the number moves. It is plain arithmetic, not a crystal ball.</p>
+      </div>
+      <div class="frow call">
+        <div class="fh"><p class="ftext"><b>Today it would be a no go,</b> but this is a prompt, not a gate.</p><span class="fcmd">readiness</span></div>
+        <p class="fnote">The tool <b>flags; you decide.</b> It shows which checks fail and exactly what would flip each one to a yes. It never blocks a launch on its own.</p>
+      </div>
+      <div class="frow">
+        <div class="fh"><p class="ftext"><b>And it writes the weekly status for you,</b> every claim linked to a ticket.</p><span class="fcmd">status</span></div>
+        <p class="fnote">The “send me a status by EOD,” done in seconds.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="ch reveal">
+    <div class="chlabel">The honest part</div>
+    <h2>It is only as good as your Jira, and it tells you so.</h2>
+    <p>Every finding above depends on clean, structured data: linked blockers, owners that are filled in, consistent sizes. Real backlogs are messy. “Unowned” sometimes means “owned in Slack,” and blockers live in comments, not links. A tool that hides that and projects false certainty is worse than no tool.</p>
+    <p>So this one does the opposite. Every read comes with its coverage:</p>
+    <div class="panel good">
+      <p>“Based on <b>19 of 24</b> tickets with linked dependencies and <b>21 of 24</b> with owners. <b>Confidence: medium.</b> 5 tickets had no dependency links, so they are left out of the keystone read.”</p>
+    </div>
+    <p class="small" style="margin-top:16px">That single habit is the difference between a number you get ambushed by in a review and a number you can defend, because you already know where it is blind.</p>
+  </div>
+
+  <div class="ch reveal">
+    <div class="chlabel">Three words you'll see</div>
+    <h2>In plain English.</h2>
+    <p>The tool is built from three plain, proven pieces. Here is what each one actually means, no background needed.</p>
+    <div class="gloss">
+      <div class="grow">
+        <div class="gterm"><b>CLI</b><small>the tool</small></div>
+        <p class="gdef">Short for command line tool. A program you run by typing one short command, instead of clicking around an app. It is lightweight, and it is also how your AI assistant talks to it.</p>
+      </div>
+      <div class="grow">
+        <div class="gterm"><b>SQLite</b><small>the local copy</small></div>
+        <p class="gdef">A tiny database that lives as a single file on your own machine. This is the private copy the tool keeps after it reads Jira. It is the same kind of database already running quietly inside your phone and your web browser. Nothing to set up.</p>
+      </div>
+      <div class="grow">
+        <div class="gterm"><b>Python</b><small>the language</small></div>
+        <p class="gdef">The programming language the working version is written in. It comes already installed on every Mac, so there is nothing to download. You just run it.</p>
+      </div>
+    </div>
+    <p class="small">That choice is on purpose. Plain, proven parts mean it is cheap to build, easy to trust, and runs entirely on your own machine.</p>
+  </div>
+
+  <div class="ch reveal">
+    <div class="chlabel">Try it yourself</div>
+    <h2>Running it takes two minutes.</h2>
+    <p>It is plain Python with zero installs (macOS already has it). From the tool's folder:</p>
+    <div class="run"><code>python3 tpm_pp_cli.py sync        <span class="cmt"># build the local copy</span>
+python3 tpm_pp_cli.py bottleneck  <span class="cmt"># the keystone blocker</span>
+python3 tpm_pp_cli.py status      <span class="cmt"># the weekly status, written</span></code></div>
+    <p class="runnote">Point it at your own data with a Jira CSV export. No live access needed. Full steps are in the tool's README.</p>
+  </div>
+
+  <div class="close reveal">
+    <p>“It won't make you a better TPM. It just gives you back the hours you spend proving what you already suspect, and the honesty to know when you are guessing.”</p>
+    <div class="by">Every number it reports traces back to a specific ticket, and comes with how much of your data it could actually use.</div>
+  </div>
+
+</div>
+
+<script>
+  const io=new IntersectionObserver((es)=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>

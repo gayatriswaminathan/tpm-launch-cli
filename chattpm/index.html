@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ChatTPM — Is your status green, or watermelon-green?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0f1d16;--muted:#5c6f66;--faint:#8a988f;--line:#e8ece8;--card:#fff;
+    --rind:#178a4e;--rind-d:#0f6e3d;--rind-soft:#e6f4ec;
+    --flesh:#ec4a72;--flesh-soft:#fdeaf0;--amber:#c9821a;--amber-soft:#fbf2df;
+    --shadow-sm:0 1px 2px rgba(15,29,22,.04);
+    --shadow:0 4px 14px rgba(15,29,22,.06),0 1px 3px rgba(15,29,22,.04);
+    --shadow-lg:0 26px 64px -20px rgba(15,40,26,.28),0 8px 22px rgba(15,29,22,.06);
+    --r:18px;--font:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:#fbfcfb;line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(950px 540px at 80% -10%,#ffe0ea 0%,rgba(255,224,234,0) 55%),
+      radial-gradient(820px 480px at 6% -6%,#d9f1e2 0%,rgba(217,241,226,0) 52%);background-repeat:no-repeat;}
+  .wrap{max-width:840px;margin:0 auto;padding:0 22px 80px}
+  nav{display:flex;align-items:center;gap:11px;padding:20px 0 6px}
+  .logo{width:36px;height:36px;border-radius:11px;flex:none;
+    background:radial-gradient(circle at 50% 128%,var(--flesh) 0 36%,#fff 36% 40%,var(--rind) 40% 100%);
+    box-shadow:0 2px 8px rgba(236,74,114,.25),inset 0 0 0 1px rgba(0,0,0,.04)}
+  nav b{font-size:17px;font-weight:700;letter-spacing:-.02em}
+  .hero{text-align:center;padding:38px 0 8px}
+  .eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--rind-d);
+    background:rgba(255,255,255,.75);border:1px solid #cfe4d6;padding:6px 13px;border-radius:30px;margin-bottom:18px;box-shadow:var(--shadow-sm)}
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--flesh)}
+  h1{font-size:clamp(30px,4.8vw,48px);line-height:1.06;letter-spacing:-.035em;font-weight:800;margin:0 auto 14px;max-width:680px}
+  h1 .mel{background:linear-gradient(105deg,var(--flesh),#ff7a52);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{font-size:clamp(15px,1.9vw,17.5px);color:var(--muted);max-width:540px;margin:0 auto}
+
+  .section-label{font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);margin:34px 4px 13px;display:flex;align-items:center;gap:8px}
+  .boards{display:grid;gap:14px}
+  .board{display:flex;align-items:center;gap:15px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+    padding:18px 20px;box-shadow:var(--shadow);cursor:pointer;transition:transform .12s,box-shadow .12s;text-align:left;width:100%;font-family:var(--font)}
+  .board:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+  .bicon{width:44px;height:44px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--rind-soft)}
+  .bmeta{flex:1}
+  .bmeta h3{margin:0 0 2px;font-size:16px;letter-spacing:-.01em}
+  .bmeta p{margin:0;font-size:13px;color:var(--muted)}
+  .bgo{font-size:13px;font-weight:600;color:var(--rind-d);white-space:nowrap}
+  .conn{font-size:12px;color:var(--faint);display:flex;align-items:center;gap:6px;margin-top:4px}
+  .conn .live{width:6px;height:6px;border-radius:50%;background:#28c840;display:inline-block}
+
+  /* report */
+  #report{display:none}
+  .back{background:none;border:none;color:var(--rind-d);font-size:13.5px;font-weight:500;cursor:pointer;padding:6px 0;margin-top:20px;font-family:var(--font)}
+  .back:hover{text-decoration:underline}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+  .pad{padding:22px}
+  .scoretop{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+  .scorelabel{flex:1;min-width:210px}
+  .band{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:4px 11px;border-radius:30px;margin-bottom:9px}
+  .scorelabel .src{font-size:12px;color:var(--faint);margin-bottom:6px}
+  .scorelabel h3{margin:0 0 6px;font-size:20px;letter-spacing:-.02em;line-height:1.22}
+  .scorelabel p{margin:0;color:var(--muted);font-size:14px}
+  .sec{font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);margin:30px 4px 12px}
+  .flag{display:flex;gap:12px;padding:14px 16px;border-radius:14px;margin-bottom:10px;border:1px solid}
+  .flag .em{font-size:16px;flex:none;line-height:1.4}
+  .flag h4{margin:0 0 3px;font-size:14px;letter-spacing:-.01em}
+  .flag p{margin:0;font-size:13px;color:var(--muted);line-height:1.5}
+  .flag .keys{font-size:11.5px;color:var(--faint);margin-top:4px;font-weight:500}
+  .flag.red{background:var(--flesh-soft);border-color:#f7cdd9}.flag.red h4{color:#bd2a51}
+  .flag.amber{background:var(--amber-soft);border-color:#f1ddb6}.flag.amber h4{color:#996310}
+  .flag.green{background:var(--rind-soft);border-color:#c7e7d4}.flag.green h4{color:#147043}
+  .dim{margin-bottom:13px}
+  .dim .top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+  .dim .top .n{font-weight:600}.dim .top .v{color:var(--muted);font-variant-numeric:tabular-nums;font-weight:600}
+  .bar{height:8px;background:#eef1ee;border-radius:6px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--rind),#3cae6f);transition:width .8s}
+  .bar i.low{background:linear-gradient(90deg,var(--flesh),#ff7a52)}.bar i.mid{background:linear-gradient(90deg,var(--amber),#e0a93f)}
+  .tabs{display:flex;gap:6px;margin-bottom:12px}
+  .tab{font-size:12.5px;font-weight:500;padding:7px 14px;border-radius:9px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--muted)}
+  .tab.on{background:linear-gradient(180deg,var(--rind),var(--rind-d));color:#fff;border-color:var(--rind-d)}
+  .rewrite{white-space:pre-wrap;font-size:13.5px;line-height:1.65;color:#1c2b23;background:#f8faf8;border:1px solid var(--line);border-radius:12px;padding:14px}
+  footer{margin-top:46px;text-align:center;font-size:12.5px;color:var(--faint)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><div class="logo"></div><b>ChatTPM</b></nav>
+
+  <div id="home">
+    <div class="hero">
+      <div class="eyebrow"><span class="dot"></span> Reads your real Jira — no status doc required</div>
+      <h1>Is it really green —<br>or <span class="mel">watermelon-green?</span></h1>
+      <p class="sub">Click a board below. ChatTPM reads its real tickets, dates, and owners — and tells you whether it's truly on track or only looks green.</p>
+    </div>
+    <div class="section-label">👇 Click a board to see its honest read</div>
+    <div class="boards" id="boards"></div>
+    <div style="text-align:center;margin:22px 0 0">
+      <button id="liveToggle" style="background:none;border:none;color:var(--faint);font:inherit;font-size:12.5px;cursor:pointer;text-decoration:underline">Advanced: run it live with my own Claude key</button>
+      <div id="livePanel" style="display:none;margin-top:10px">
+        <input id="apikey" type="password" placeholder="Anthropic API key (stays in your browser)"
+          style="width:min(380px,90%);border:1px solid var(--line);border-radius:11px;padding:10px 13px;font:inherit;font-size:13px;outline:none"/>
+        <div style="font-size:11.5px;color:var(--faint);margin-top:6px">With a key, clicking a board calls Claude live instead of showing the saved read.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="report"></div>
+
+  <footer>Scored against an authored Director-of-TPM rubric · catch the slip on Monday, not Friday.</footer>
+</div>
+
+<script>
+const BOARDS = {
+  sam1: {
+    name:"(Example) Billing System Dev", key:"SAM1", icon:"💳", count:"10 issues · 5 epics",
+    issues:[
+      {key:"SAM1-1",summary:"Implement User Authentication",type:"Epic",status:"To Do",assignee:null,due:"2026-06-22",parent:null},
+      {key:"SAM1-2",summary:"Implement Market Analysis Tools",type:"Epic",status:"In Review",assignee:null,due:"2026-06-21",parent:null},
+      {key:"SAM1-3",summary:"Conduct User Testing for the Platform",type:"Epic",status:"In Progress",assignee:null,due:"2026-06-21",parent:null},
+      {key:"SAM1-4",summary:"Prepare for Project Launch",type:"Epic",status:"To Do",assignee:null,due:"2026-06-17",parent:null},
+      {key:"SAM1-5",summary:"Post-Launch Review and Feedback Collection",type:"Epic",status:"Done",assignee:null,due:"2026-06-27",parent:null},
+      {key:"SAM1-6",summary:"Set Up Notifications for Users",type:"Task",status:"To Do",assignee:null,due:"2026-06-09",parent:"SAM1-1"},
+      {key:"SAM1-7",summary:"Create Wallet Integration",type:"Task",status:"In Progress",assignee:null,due:"2026-06-16",parent:"SAM1-2"},
+      {key:"SAM1-8",summary:"Develop Transaction History Feature",type:"Task",status:"To Do",assignee:null,due:"2026-06-19",parent:"SAM1-2"},
+      {key:"SAM1-9",summary:"Optimize Performance of the Application",type:"Task",status:"To Do",assignee:null,due:"2026-06-14",parent:"SAM1-2"},
+      {key:"SAM1-10",summary:"Finalize Documentation for the Project",type:"Task",status:"In Review",assignee:null,due:"2026-06-23",parent:"SAM1-5"}
+    ],
+    overall:38, band:"Not credible",
+    verdict:"Looks like a program with momentum. The data says otherwise.",
+    verdict_sub:"A launch scheduled before the product exists, a “Done” that can’t be true, and not one owner on the board.",
+    flags:[
+      {sev:"red",t:"Nobody owns anything",d:"Every issue on the board is unassigned — no accountability, so every due date is a wish.",keys:"SAM1-1 … SAM1-10"},
+      {sev:"red",t:"Launch scheduled before the product exists",d:"“Prepare for Project Launch” is due Jun 17, but Authentication is still To Do (due Jun 22) and Market Analysis is only In Review.",keys:"SAM1-4 ⟶ SAM1-1, SAM1-2"},
+      {sev:"red",t:"A “Done” that can’t be true",d:"“Post-Launch Review” is marked Done — but you haven’t launched; launch prep is still To Do.",keys:"SAM1-5"},
+      {sev:"amber",t:"Parent running ahead of its children",d:"“Market Analysis Tools” is In Review while its child tasks are still To Do — the epic looks finished, the work isn’t.",keys:"SAM1-2 ⟶ SAM1-8, SAM1-9"},
+      {sev:"amber",t:"A near-term date already exposed",d:"“Set Up Notifications” is due in days, still To Do and unassigned.",keys:"SAM1-6"}
+    ],
+    dims:[{n:"Status honesty",s:30},{n:"RAID hygiene",s:18},{n:"OKR linkage",s:22},{n:"Clarity",s:55},{n:"Altitude fit",s:50}],
+    rewrite:{
+      exec:`Billing System — Week of Jun 6\nOverall: 🔴 Red (not the green it looks like) · Confidence: Low\nHeadline: Launch sequencing is inverted — prep is due before the features it depends on, and nothing has an owner.\nTop risk: Auth + Market Analysis won’t be done before the Jun 17 launch-prep date.\nDecision needed: Assign owners this week and re-sequence launch behind feature completion.`,
+      eng:`Billing System — Eng status, Week of Jun 6\nState: 1 Done, 2 In Review, 2 In Progress, 5 To Do — all unassigned.\nBlockers: no owners; Market Analysis (in review) has unstarted children (Transaction History, Performance).\nInconsistency: Post-Launch Review marked Done pre-launch — re-open.\nNext: assign owners, set real dates, pull launch prep after Auth + Market Analysis.`,
+      partner:`To: Launch / GTM\nThe Jun 17 launch-prep milestone is at risk — the features it depends on (auth, market tools) aren’t complete and the work is currently unowned. Hold launch comms until we’ve re-sequenced and assigned owners; I’ll send a revised date this week.`
+    }
+  },
+  kan: {
+    name:"GS Space — ChatTPM build", key:"KAN", icon:"🍉", count:"7 epics · 21 stories",
+    issues:[
+      {key:"KAN-4",summary:"A — One front door (intake capture)",type:"Epic",status:"To Do",assignee:null,due:null,parent:null},
+      {key:"KAN-5",summary:"B — Structure the ask (AI)",type:"Epic",status:"To Do",assignee:null,due:null,parent:null},
+      {key:"KAN-6",summary:"C — Triage & prioritize",type:"Epic",status:"To Do",assignee:null,due:null,parent:null},
+      {key:"KAN-7",summary:"D — Dedupe against the backlog",type:"Epic",status:"To Do",assignee:null,due:null,parent:null},
+      {key:"KAN-8",summary:"E — Push to Jira backlog",type:"Epic",status:"To Do",assignee:null,due:null,parent:null},
+      {key:"KAN-9",summary:"F — Status & watermelon view",type:"Epic",status:"To Do",assignee:null,due:null,parent:null},
+      {key:"KAN-27",summary:"G — Foundation (infra & eval)",type:"Epic",status:"To Do",assignee:null,due:null,parent:null},
+      {key:"KAN-10",summary:"A1 — Submit an ask through a single intake form",type:"Story",status:"To Do",assignee:null,due:null,parent:"KAN-4"},
+      {key:"KAN-13",summary:"B1 — Structure a messy ask into an intake item",type:"Story",status:"To Do",assignee:null,due:null,parent:"KAN-5"},
+      {key:"KAN-15",summary:"C1 — Classify must-do vs should-do",type:"Story",status:"To Do",assignee:null,due:null,parent:"KAN-6"},
+      {key:"KAN-21",summary:"E1 — Create a well-formed ticket from an approved ask",type:"Story",status:"To Do",assignee:null,due:null,parent:"KAN-8"},
+      {key:"KAN-28",summary:"G1 — Cloudflare Worker + Claude proxy (keyless)",type:"Story",status:"To Do",assignee:null,due:null,parent:"KAN-27"},
+      {key:"KAN-29",summary:"G2 — D1 store (intake items, decisions, versions)",type:"Story",status:"To Do",assignee:null,due:null,parent:"KAN-27"}
+    ],
+    overall:42, band:"Planning",
+    verdict:"A solid plan, with zero execution signal.",
+    verdict_sub:"Cleanly scoped — 7 epics, 21 stories — but unstarted, unowned, and undated. A plan isn’t progress.",
+    flags:[
+      {sev:"green",t:"Strong backbone",d:"7 epics and 21 stories, every story with acceptance criteria — rare for day one.",keys:"KAN-4 … KAN-31"},
+      {sev:"red",t:"Nobody owns anything",d:"All issues unassigned — no accountability, so any future date is a wish.",keys:"KAN-4 … KAN-31"},
+      {sev:"red",t:"No dates, no estimates",d:"Not one due date or size on the board — there’s no schedule and no critical path.",keys:"whole board"},
+      {sev:"amber",t:"Zero started",d:"Everything is To Do — 0% in progress or done. Momentum is unproven.",keys:"whole board"},
+      {sev:"amber",t:"No objective linkage",d:"Nothing ties the build to a launch date or measurable goal.",keys:"—"}
+    ],
+    dims:[{n:"Structure",s:82},{n:"Ownership",s:8},{n:"Schedule readiness",s:12},{n:"Objective linkage",s:20},{n:"Execution",s:5}],
+    rewrite:{
+      exec:`ChatTPM — Week of Jun 6\nOverall: ⚪ Planning · Confidence: n/a\nHeadline: Scoped (7 epics / 21 stories) but unstarted, unowned, and undated.\nNo schedule risk yet because no dates exist — closing that (owners + dates) is this week’s job.\nNext milestone: start Sprint 1 (foundation + intake slice).`,
+      eng:`ChatTPM — Eng status, Week of Jun 6\nBacklog defined and clean (incl. Foundation epic: Worker, D1, connector, eval).\nBefore pickup: owners, estimates, first sprint tagged.\nSprint 1 slice: Worker+Claude → D1 → intake form → structure → classify → push.\nNext: start G1 (keyless Worker).`,
+      partner:`To: stakeholders\nChatTPM is scoped and ready to build; no external dependencies yet. I’ll share a dated plan once Sprint 1 owners are set.`
+    }
+  }
+};
+
+// Set this to your deployed Worker URL to read Jira LIVE (e.g. "https://chattpm.<you>.workers.dev").
+// Leave "" to show the saved read.
+const WORKER_URL = "";
+
+const el=document.getElementById.bind(document);
+function esc(s){return (s||"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));}
+
+// render board list
+const boardsEl=el("boards");
+[["sam1",BOARDS.sam1]].forEach(([id,b])=>{
+  const btn=document.createElement("button");btn.className="board";
+  btn.innerHTML=`<div class="bicon">${b.icon}</div>
+    <div class="bmeta"><h3>${esc(b.name)}</h3><p>${esc(b.key)} · ${esc(b.count)}</p>
+      <div class="conn"><span class="live"></span> connected</div></div>
+    <div class="bgo">Read status →</div>`;
+  btn.onclick=()=>showReport(id);
+  boardsEl.appendChild(btn);
+});
+el("liveToggle").onclick=()=>{const p=el("livePanel");p.style.display=p.style.display==="none"?"block":"none";};
+
+async function claudeRead(key, board, issues){
+  const today=new Date().toISOString().slice(0,10);
+  const prompt=`You are a sharp Director of Technical Program Management. Today is ${today}.
+Below is the LIVE Jira board "${board}" as JSON (real tickets, statuses, owners, due dates, parent links).
+Judge whether its status is genuinely on-track ("green") or "watermelon-green" — green outside, red underneath.
+Signals: critical-path work with no owner or no date; a parent/status ahead of its children/dependencies; a "Done" that can't be true given the timeline; near-term due dates untouched; nothing tying work to an objective.
+Return ONLY JSON (no fences):
+{"overall":0-100,"band":"On track|Watch|At risk|Not credible","verdict":"<=14 words","verdict_sub":"one sentence","watermelon":[{"severity":"red|amber|green","title":"short","detail":"one sentence","keys":"issue key(s)"}],"dimensions":[{"name":"Status honesty","score":0-100},{"name":"RAID hygiene","score":0-100},{"name":"Schedule readiness","score":0-100},{"name":"Ownership","score":0-100},{"name":"Objective linkage","score":0-100}],"rewrite":{"exec":"5-6 line exec status","eng":"detailed eng status","partner":"short partner note"}}
+Every watermelon item MUST cite the real issue key(s). 3-5 items; at least one green if deserved.
+BOARD JSON:
+${JSON.stringify(issues)}`;
+  const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",
+    headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+    body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:2000,messages:[{role:"user",content:prompt}]})});
+  if(!res.ok) throw new Error("Claude "+res.status+": "+(await res.text()).slice(0,140));
+  const data=await res.json(); const text=data.content.map(c=>c.text||"").join("");
+  return JSON.parse(text.replace(/^```json?/i,"").replace(/```$/,"").trim());
+}
+
+async function showReport(id){
+  const meta=BOARDS[id];
+  let r=meta, live_used=false;
+  const key=(el("apikey")&&el("apikey").value||"").trim();
+  if(key && meta.issues){
+    el("boards").style.opacity=".5";
+    try{
+      const live=await claudeRead(key, meta.key, meta.issues);
+      r=Object.assign({},meta,{
+        overall:live.overall, band:live.band, verdict:live.verdict, verdict_sub:live.verdict_sub,
+        flags:(live.watermelon||[]).map(w=>({sev:w.severity,t:w.title,d:w.detail,keys:w.keys||""})),
+        dims:(live.dimensions||[]).map(d=>({n:d.name,s:d.score})),
+        rewrite:live.rewrite
+      });
+      live_used=true;
+    }catch(e){ alert("Live read failed ("+e.message+"). Showing the saved read."); }
+    el("boards").style.opacity="1";
+  }
+  const pct=r.overall, off=320-320*pct/100;
+  const col=pct>=75?"#178a4e":pct>=55?"#c9821a":"#ec4a72";
+  const bc=pct>=75?["#147043","#e6f4ec"]:pct>=55?["#996310","#fbf2df"]:["#bd2a51","#fdeaf0"];
+  const flags=r.flags.map(f=>{const em=f.sev==="red"?"🔴":f.sev==="amber"?"🟠":"🟢";
+    return `<div class="flag ${f.sev}"><div class="em">${em}</div><div><h4>${esc(f.t)}</h4><p>${esc(f.d)}</p><div class="keys">${esc(f.keys)}</div></div></div>`;}).join("");
+  const dims=r.dims.map(d=>{const cls=d.s>=75?"":d.s>=55?"mid":"low";
+    return `<div class="dim"><div class="top"><span class="n">${esc(d.n)}</span><span class="v">${d.s}</span></div><div class="bar"><i class="${cls}" style="width:${d.s}%"></i></div></div>`;}).join("");
+  const rid="rw"+Math.random().toString(36).slice(2,6);
+  el("report").innerHTML=`
+    <button class="back" id="back">← All boards</button>
+    <div class="card pad" style="margin-top:8px">
+      <div class="scoretop">
+        <svg width="112" height="112" viewBox="0 0 118 118" style="flex:none">
+          <circle cx="59" cy="59" r="51" fill="none" stroke="#eef1ee" stroke-width="13"/>
+          <circle cx="59" cy="59" r="51" fill="none" stroke="${col}" stroke-width="13" stroke-linecap="round"
+            stroke-dasharray="320" stroke-dashoffset="${off}" transform="rotate(-90 59 59)" style="transition:stroke-dashoffset .9s ease"/>
+          <text x="59" y="59" text-anchor="middle" dominant-baseline="central" font-size="29" font-weight="800" fill="#0f1d16" font-family="Inter">${pct}</text>
+        </svg>
+        <div class="scorelabel">
+          <div class="src">${esc(r.name)} · ${esc(r.key)} · ${live_used?"🟢 live Claude read":"saved read"}</div>
+          <span class="band" style="color:${bc[0]};background:${bc[1]}">${esc(r.band)}</span>
+          <h3>${esc(r.verdict)}</h3><p>${esc(r.verdict_sub)}</p>
+        </div>
+      </div>
+      <div class="sec">🍉 Watermelon check</div>${flags}
+      <div class="sec">Director-of-TPM scorecard</div>${dims}
+      <div class="sec">The honest status, three ways</div>
+      <div class="tabs">
+        <div class="tab on" data-k="exec">Exec</div><div class="tab" data-k="eng">Engineering</div><div class="tab" data-k="partner">Partner</div>
+      </div>
+      <div class="rewrite" id="${rid}"></div>
+    </div>`;
+  el("home").style.display="none"; el("report").style.display="block";
+  window.scrollTo({top:0,behavior:"smooth"});
+  const rw=el(rid), setK=k=>rw.textContent=r.rewrite[k]||""; setK("exec");
+  document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));t.classList.add("on");setK(t.dataset.k);});
+  el("back").onclick=()=>{el("report").style.display="none";el("home").style.display="block";window.scrollTo({top:0,behavior:"smooth"});};
+}
+</script>
+</body>
+</html>
